@@ -1,7 +1,7 @@
 let currentTests = [];
 
 const templates = {
-    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`,
+    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b     ;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`,
     python: `a, b = map(int, input().split())\nprint(a + b)`
 };
 
