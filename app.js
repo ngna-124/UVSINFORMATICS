@@ -9,7 +9,11 @@ const templates = {
 function setDefaultCode() {
     const lang = document.getElementById('language').value;
     if (currentProblemId === 1) {
-        document.getElementById('code-editor').value = `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`;
+        if (lang === 'cpp') {
+            document.getElementById('code-editor').value = `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`;
+        } else {
+            document.getElementById('code-editor').value = `a, b = map(int, input().split())\nprint(a + b)`;
+        }
     } else {
         document.getElementById('code-editor').value = templates[lang];
     }
@@ -19,7 +23,6 @@ async function loadProblem(id) {
     currentProblemId = id;
     setDefaultCode();
 
-    // Товчлуурын өнгийг идэвхтэй/идэвхгүй байдлаар солих
     document.getElementById('btn-prob-1').style.borderColor = (id === 1) ? "#38bdf8" : "#334155";
     document.getElementById('btn-prob-1').style.color = (id === 1) ? "#38bdf8" : "#94a3b8";
     
@@ -53,43 +56,56 @@ window.onload = async () => {
     await loadProblem(1);
 };
 
-// JSCPP ашиглан хөтөч дээр C++ кодыг бодитоор компайлдаж ажиллуулах
+// 100% үнэгүй, ямар ч түлхүүр шаардахгүй Wandbox API ашиглан код шалгах
 async function runCode(language, code, input) {
-    if (typeof JSCPP === 'undefined') {
-        return {
-            compile: { code: 1, stderr: "Алдаа: JSCPP сан амжилттай ачаалагдсангүй эсвэл холбоос ажиллахгүй байна!" },
-            run: { code: 1, stdout: "", stderr: "" }
-        };
-    }
-    
-    if (language === "cpp") {
-        return new Promise((resolve) => {
-            let output = "";
-            const config = {
-                stdio: {
-                    write: function(s) {
-                        output += s;
-                    }
-                },
-                unsigned_overflow: "warn"
-            };
+    const compiler = (language === "cpp") ? "gcc-head" : "cpython-head";
 
-            try {
-                const exitCode = JSCPP.run(code, input + "\n", config);
-                resolve({
-                    compile: { code: 0 },
-                    run: { code: exitCode || 0, stdout: output, stderr: "" }
-                });
-            } catch (err) {
-                resolve({
-                    compile: { code: 1, stderr: err.toString() },
-                    run: { code: 1, stdout: "", stderr: err.toString() }
-                });
-            }
+    try {
+        const response = await fetch("https://wandbox.org/api/compile.json", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                compiler: compiler,
+                code: code,
+                stdin: input
+            })
         });
-    } else {
+
+        const result = await response.json();
+
+        if (result.compiler_error) {
+            return {
+                compile: { code: 1, stderr: result.compiler_error },
+                run: { code: 1, stdout: "", stderr: "" }
+            };
+        }
+
+        const exitCode = parseInt(result.status || "0");
+        if (exitCode !== 0) {
+            return {
+                compile: { code: 0 },
+                run: { 
+                    code: exitCode, 
+                    stdout: result.program_output || "", 
+                    stderr: result.program_error || "Runtime Error" 
+                }
+            };
+        }
+
         return {
-            compile: { code: 1, stderr: "Одоогоор зөвхөн C++ хэл дээр бодит шалгалт идэвхтэй байна." },
+            compile: { code: 0 },
+            run: { 
+                code: 0, 
+                stdout: result.program_output || "", 
+                stderr: "" 
+            }
+        };
+
+    } catch (err) {
+        return {
+            compile: { code: 1, stderr: "Сервертэй холбогдоход алдаа гарлаа: " + err.toString() },
             run: { code: 1, stdout: "", stderr: "" }
         };
     }
