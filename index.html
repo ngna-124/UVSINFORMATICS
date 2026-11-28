@@ -1,44 +1,100 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MoJudge - Онлайн бодлогын сайт</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UVS Informatics - Online Judge</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <header>
-    <div class="logo">MoJudge</div>
-    <nav>
-      <a href="#problems">Бодлогууд</a>
-      <a href="#contests">Тэмцээн</a>
-      <a href="#ranking">Ранк</a>
-      <a href="#" class="btn">Нэвтрэх</a>
-    </nav>
-  </header>
 
-  <main>
-    <section class="hero">
-      <h1>Програмчлалын бодлого бод, өрсөлд, ур чадвараа хөгжүүл</h1>
-      <p>Монгол хэл дээрх бодлогууд, тэмцээн, рейтинг нэг дор.</p>
-      <a href="#problems" class="btn big">Бодож эхлэх</a>
-    </section>
+    <!-- Header / Nav Bar -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-code"></i>
+            <span>UVS <strong>Informatics</strong></span>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="active"><i class="fa-solid fa-book"></i> Бодлогууд</a>
+            <a href="#"><i class="fa-solid fa-trophy"></i> Чансаа</a>
+            <a href="#"><i class="fa-solid fa-clock-rotate-left"></i> Илгээлтүүд</a>
+        </nav>
+        <div class="user-menu">
+            <button class="btn-outline"><i class="fa-solid fa-right-to-bracket"></i> Нэвтрэх</button>
+        </div>
+    </header>
 
-    <section id="problems">
-      <h2>Бодлогууд</h2>
-      <table>
-        <thead>
-          <tr><th>#</th><th>Нэр</th><th>Түвшин</th><th>Шийдсэн</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1</td><td>Хоёр тооны нийлбэр</td><td>Амархан</td><td>120</td></tr>
-          <tr><td>2</td><td>Хамгийн их тоо</td><td>Амархан</td><td>95</td></tr>
-          <tr><td>3</td><td>Анхны тоо</td><td>Дунд</td><td>48</td></tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
+    <!-- Main Container -->
+    <main class="main-container">
+        
+        <!-- Züün tal: Bodlogiin ögüülber -->
+        <section class="panel problem-panel">
+            <div class="problem-header">
+                <h1 id="prob-title">1. Хоёр тооны нийлбэр</h1>
+                <span class="difficulty easy">Амархан</span>
+            </div>
+            
+            <div class="problem-meta">
+                <span><i class="fa-solid fa-stopwatch"></i> Хугацааны хязгаар: 1.0 с</span>
+                <span><i class="fa-solid fa-memory"></i> Санах ойн хязгаар: 256 MB</span>
+            </div>
 
-  <footer>© 2026 MoJudge</footer>
+            <div class="problem-content">
+                <h3>Бодлогын өгүүлбэр</h3>
+                <p id="prob-desc">Танд $A$ ба $B$ гэсэн хоёр бүхэл тоо өгөгдөх ба та тэдгээрийн нийлбэрийг олж хэвлэнэ үү.</p>
+
+                <h3>Оролт</h3>
+                <p>Нэг мөрөнд зайгаар тусгаарлагдсан хоёр бүхэл тоо $A, B$ ($(-10^9 \le A, B \le 10^9)$ өгөгдөнө.</p>
+
+                <h3>Гаралт</h3>
+                <p>$A$ болон $B$ тоонуудын нийлбэрийг гаргана.</p>
+
+                <div class="sample-box">
+                    <div class="sample-column">
+                        <h4>Жишээ оролт</h4>
+                        <pre id="sample-in">3 5</pre>
+                    </div>
+                    <div class="sample-column">
+                        <h4>Жишээ гаралт</h4>
+                        <pre id="sample-out">8</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Baruun tal: Code Editor bolon Ür dün -->
+        <section class="panel editor-panel">
+            <div class="editor-toolbar">
+                <div class="left-tools">
+                    <label for="language"><i class="fa-solid fa-terminal"></i> Хэл:</label>
+                    <select id="language">
+                        <option value="cpp">C++ (GCC 10.2)</option>
+                        <option value="python">Python 3.10</option>
+                    </select>
+                </div>
+                <button id="submit-btn" class="btn-success" onclick="submitCode()">
+                    <i class="fa-solid fa-paper-plane"></i> Илгээх
+                </button>
+            </div>
+
+            <div class="code-area">
+                <textarea id="code-editor" spellcheck="false" placeholder="// Энд C++ эсвэл Python кодоо бичнэ үү..."></textarea>
+            </div>
+
+            <div class="result-container">
+                <div class="result-header">
+                    <span>Үр дүн: <strong id="status" class="waiting">Хүлээгдэж байна...</strong></span>
+                </div>
+                <div id="test-results" class="result-body">
+                    <p class="placeholder-text">Кодоо илгээсний дараа тестүүдийн үр дүн энд харагдана.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
 </body>
 </html>
