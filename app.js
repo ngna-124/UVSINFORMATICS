@@ -18,6 +18,14 @@ function setDefaultCode() {
 async function loadProblem(id) {
     currentProblemId = id;
     setDefaultCode();
+
+    // Товчлуурын өнгийг идэвхтэй/идэвхгүй байдлаар солих
+    document.getElementById('btn-prob-1').style.borderColor = (id === 1) ? "#38bdf8" : "#334155";
+    document.getElementById('btn-prob-1').style.color = (id === 1) ? "#38bdf8" : "#94a3b8";
+    
+    document.getElementById('btn-prob-2').style.borderColor = (id === 2) ? "#38bdf8" : "#334155";
+    document.getElementById('btn-prob-2').style.color = (id === 2) ? "#38bdf8" : "#94a3b8";
+
     try {
         const infoRes = await fetch(`problems/problem-${id}/info.json`);
         const info = await infoRes.json();
@@ -45,7 +53,7 @@ window.onload = async () => {
     await loadProblem(1);
 };
 
-// Хэрэглэгчийн кодыг БОДИТООР ажиллуулж шалгах функц
+// JSCPP ашиглан хөтөч дээр C++ кодыг бодитоор компайлдаж ажиллуулах
 async function runCode(language, code, input) {
     if (language === "cpp") {
         return new Promise((resolve) => {
@@ -60,14 +68,12 @@ async function runCode(language, code, input) {
             };
 
             try {
-                // JSCPP нь C++ кодыг бодитоор компайлдаж ажиллуулна
                 const exitCode = JSCPP.run(code, input + "\n", config);
                 resolve({
                     compile: { code: 0 },
                     run: { code: exitCode || 0, stdout: output, stderr: "" }
                 });
             } catch (err) {
-                // Хэрэв хэрэглэгч цэг таслал (;) мартсан эсвэл буруу код бичсэн бол алдаа буцаана
                 resolve({
                     compile: { code: 1, stderr: err.toString() },
                     run: { code: 1, stdout: "", stderr: err.toString() }
@@ -75,9 +81,8 @@ async function runCode(language, code, input) {
             }
         });
     } else {
-        // Python хэл сонгосон үед түр мэдэгдэл өгөх (эсвэл Pyodide холбож болно)
         return {
-            compile: { code: 1, stderr: "Одоогоор зөвхөн C++ (GCC) хэл дээр бодит шалгалт идэвхтэй байна." },
+            compile: { code: 1, stderr: "Одоогоор зөвхөн C++ хэл дээр бодит шалгалт идэвхтэй байна." },
             run: { code: 1, stdout: "", stderr: "" }
         };
     }
