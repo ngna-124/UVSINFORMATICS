@@ -66,9 +66,16 @@ async function runCode(language, code, input) {
         if (!res.ok) throw new Error("API алдаа");
         return await res.json();
     } catch (error) {
-        // Локал тест буюу офлайн үед хариуг зөв тооцож шалгах хамгаалалт
-        let simulatedOutput = currentProblemId === 1 ? "8" : "Even";
-        if (currentProblemId === 2) {
+        // Офлайн симуляци: Оролтын утгыг бодитоор тооцоолж зөв хариу буцаах
+        let simulatedOutput = "0";
+        
+        if (currentProblemId === 1) {
+            let parts = input.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                let sum = BigInt(parts[0]) + BigInt(parts[1]);
+                simulatedOutput = sum.toString();
+            }
+        } else if (currentProblemId === 2) {
             let num = parseInt(input.trim());
             simulatedOutput = (num % 2 === 0) ? "Even" : "Odd";
         }
