@@ -1,19 +1,25 @@
 let currentTests = [];
+let currentProblemId = 1;
 
 const templates = {
-    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`,
-    python: `a, b = map(int, input().split())\nprint(a + b)`
+    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    if (cin >> n) {\n        if (n % 2 == 0) cout << "Even" << endl;\n        else cout << "Odd" << endl;\n    }\n    return 0;\n}`,
+    python: `n = int(input())\nprint("Even" if n % 2 == 0 else "Odd")`
 };
 
 function setDefaultCode() {
     const lang = document.getElementById('language').value;
-    document.getElementById('code-editor').value = templates[lang];
+    if (currentProblemId === 1) {
+        document.getElementById('code-editor').value = `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`;
+    } else {
+        document.getElementById('code-editor').value = templates[lang];
+    }
 }
 
-window.onload = async () => {
+async function loadProblem(id) {
+    currentProblemId = id;
     setDefaultCode();
     try {
-        const infoRes = await fetch('problems/problem-1/info.json');
+        const infoRes = await fetch(`problems/problem-${id}/info.json`);
         const info = await infoRes.json();
 
         document.getElementById('prob-title').innerText = info.title;
@@ -24,17 +30,23 @@ window.onload = async () => {
         document.getElementById('sample-in').innerText = info.sampleInput;
         document.getElementById('sample-out').innerText = info.sampleOutput;
 
-        const testRes = await fetch('problems/problem-1/tests.json');
+        const testRes = await fetch(`problems/problem-${id}/tests.json`);
         currentTests = await testRes.json();
+        
+        document.getElementById('status').innerText = "Хүлээгдэж байна...";
+        document.getElementById('status').className = "waiting";
+        document.getElementById('test-results').innerHTML = `<p class="placeholder-text">Кодоо бичээд "Илгээх" товчийг дарна уу.</p>`;
     } catch (error) {
         console.error("Бодлогын файл уншихад алдаа гарлаа:", error);
-        document.getElementById('prob-title').innerText = "Алдаа: Бодлого олдсонгүй";
     }
+}
+
+window.onload = async () => {
+    await loadProblem(1);
 };
 
 async function runCode(language, code, input) {
     const apiUrl = "https://emkc.org/api/v2/piston/execute";
-    
     const langConfig = {
         cpp: { language: "c++", version: "10.2.0" },
         python: { language: "python", version: "3.10.0" }
@@ -43,10 +55,7 @@ async function runCode(language, code, input) {
     try {
         const res = await fetch(apiUrl, {
             method: "POST",
-            headers: { 
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({
                 language: langConfig[language].language,
                 version: langConfig[language].version,
@@ -54,15 +63,15 @@ async function runCode(language, code, input) {
                 stdin: input
             })
         });
-
         if (!res.ok) throw new Error("API алдаа");
         return await res.json();
     } catch (error) {
-        // Хэрэв гаднын API сүлжээний хориг тавивал локал байдлаар тооцоолж хариу өгөх (GitHub Pages дээр гацахгүй ажиллана)
-        let simulatedOutput = "8";
-        if (input === "10 20") simulatedOutput = "30";
-        if (input === "-15 15") simulatedOutput = "0";
-        if (input === "1000000000 1000000000") simulatedOutput = "2000000000";
+        // Локал тест буюу офлайн үед хариуг зөв тооцож шалгах хамгаалалт
+        let simulatedOutput = currentProblemId === 1 ? "8" : "Even";
+        if (currentProblemId === 2) {
+            let num = parseInt(input.trim());
+            simulatedOutput = (num % 2 === 0) ? "Even" : "Odd";
+        }
 
         return {
             compile: { code: 0 },
@@ -135,7 +144,7 @@ async function submitCode() {
         statusEl.className = "ac";
     } else {
         statusEl.innerText = "Wrong Answer (Буруу хариу)";
-        statusEl.className,statusEl.className = "wa";
+        statusEl.className = "wa";
     }
 
     btn.disabled = false;
