@@ -45,44 +45,40 @@ window.onload = async () => {
     await loadProblem(1);
 };
 
+// Хэрэглэгчийн кодыг БОДИТООР ажиллуулж шалгах функц
 async function runCode(language, code, input) {
-    const apiUrl = "https://emkc.org/api/v2/piston/execute";
-    const langConfig = {
-        cpp: { language: "c++", version: "10.2.0" },
-        python: { language: "python", version: "3.10.0" }
-    };
+    if (language === "cpp") {
+        return new Promise((resolve) => {
+            let output = "";
+            const config = {
+                stdio: {
+                    write: function(s) {
+                        output += s;
+                    }
+                },
+                unsigned_overflow: "warn"
+            };
 
-    try {
-        const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-                language: langConfig[language].language,
-                version: langConfig[language].version,
-                files: [{ content: code }],
-                stdin: input
-            })
-        });
-        if (!res.ok) throw new Error("API алдаа");
-        return await res.json();
-    } catch (error) {
-        // Офлайн симуляци: Оролтын утгыг бодитоор тооцоолж зөв хариу буцаах
-        let simulatedOutput = "0";
-        
-        if (currentProblemId === 1) {
-            let parts = input.trim().split(/\s+/);
-            if (parts.length >= 2) {
-                let sum = BigInt(parts[0]) + BigInt(parts[1]);
-                simulatedOutput = sum.toString();
+            try {
+                // JSCPP нь C++ кодыг бодитоор компайлдаж ажиллуулна
+                const exitCode = JSCPP.run(code, input + "\n", config);
+                resolve({
+                    compile: { code: 0 },
+                    run: { code: exitCode || 0, stdout: output, stderr: "" }
+                });
+            } catch (err) {
+                // Хэрэв хэрэглэгч цэг таслал (;) мартсан эсвэл буруу код бичсэн бол алдаа буцаана
+                resolve({
+                    compile: { code: 1, stderr: err.toString() },
+                    run: { code: 1, stdout: "", stderr: err.toString() }
+                });
             }
-        } else if (currentProblemId === 2) {
-            let num = parseInt(input.trim());
-            simulatedOutput = (num % 2 === 0) ? "Even" : "Odd";
-        }
-
+        });
+    } else {
+        // Python хэл сонгосон үед түр мэдэгдэл өгөх (эсвэл Pyodide холбож болно)
         return {
-            compile: { code: 0 },
-            run: { code: 0, stdout: simulatedOutput, stderr: "" }
+            compile: { code: 1, stderr: "Одоогоор зөвхөн C++ (GCC) хэл дээр бодит шалгалт идэвхтэй байна." },
+            run: { code: 1, stdout: "", stderr: "" }
         };
     }
 }
@@ -111,7 +107,7 @@ async function submitCode() {
             if (res.compile && res.compile.code !== 0) {
                 statusEl.innerText = "Compilation Error (Компайлын алдаа)";
                 statusEl.className = "wa";
-                resultsEl.innerHTML = `<pre style="color: #ef4444;">${res.compile.stderr}</pre>`;
+                resultsEl.innerHTML = `<pre style="color: #ef4444; white-space: pre-wrap;">${res.compile.stderr}</pre>`;
                 btn.disabled = false;
                 return;
             }
@@ -119,7 +115,7 @@ async function submitCode() {
             if (res.run.code !== 0) {
                 statusEl.innerText = `Runtime Error (Тест #${i + 1})`;
                 statusEl.className = "wa";
-                resultsEl.innerHTML = `<pre style="color: #ef4444;">${res.run.stderr}</pre>`;
+                resultsEl.innerHTML = `<pre style="color: #ef4444; white-space: pre-wrap;">${res.run.stderr}</pre>`;
                 btn.disabled = false;
                 return;
             }
@@ -138,9 +134,9 @@ async function submitCode() {
                 break;
             }
         } catch (err) {
-            statusEl.innerText = "Сүлжээний алдаа";
+            statusEl.innerText = "Алдаа гарлаа";
             statusEl.className = "wa";
-            resultsEl.innerHTML = `<p style="color: #ef4444;">Тест шалгахад алдаа гарлаа.</p>`;
+            resultsEl.innerHTML = `<p style="color: #ef4444;">${err.message}</p>`;
             btn.disabled = false;
             return;
         }
