@@ -55,6 +55,13 @@ window.onload = async () => {
 
 // JSCPP ашиглан хөтөч дээр C++ кодыг бодитоор компайлдаж ажиллуулах
 async function runCode(language, code, input) {
+    if (typeof JSCPP === 'undefined') {
+        return {
+            compile: { code: 1, stderr: "Алдаа: JSCPP сан амжилттай ачаалагдсангүй эсвэл холбоос ажиллахгүй байна!" },
+            run: { code: 1, stdout: "", stderr: "" }
+        };
+    }
+    
     if (language === "cpp") {
         return new Promise((resolve) => {
             let output = "";
