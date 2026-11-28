@@ -3,72 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UVS Informatics - Online Judge</title>
+    <title>UVS Informatics - Онлайн Шүүгч</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-
     <header class="navbar">
-        <div class="problem-selector" style="margin-bottom: 15px; display: flex; gap: 10px;">
-            <button class="btn-outline" onclick="loadProblem(1)" style="border-color: #38bdf8; color: #38bdf8;">Бодлого 1</button>
-            <button class="btn-outline" onclick="loadProblem(2)">Бодлого 2</button>
-        </div>
         <div class="logo">
-            <i class="fa-solid fa-code"></i>
-            <span>UVS <strong>Informatics</strong></span>
+            <i class="fa-solid fa-code"></i> UVS Informatics
         </div>
         <nav class="nav-links">
-            <a href="#" class="active"><i class="fa-solid fa-book"></i> Бодлогууд</a>
+            <a href="#" class="active"><i class="fa-solid fa-list"></i> Бодлогууд</a>
             <a href="#"><i class="fa-solid fa-trophy"></i> Чансаа</a>
-            <a href="#"><i class="fa-solid fa-clock-rotate-left"></i> Илгээлтүүд</a>
+            <a href="#"><i class="fa-solid fa-chart-line"></i> Илгээлтүүд</a>
         </nav>
-        <div class="user-menu">
-            <button class="btn-outline" onclick="alert('Дараагийн шатанд нэвтрэх хэсэг нэмэгдэнэ!')"><i class="fa-solid fa-right-to-bracket"></i> Нэвтрэх</button>
+        <div class="user-auth">
+            <button class="btn-outline"><i class="fa-solid fa-user"></i> Нэвтрэх</button>
         </div>
     </header>
 
-    <main class="main-container">
-        <!-- Зүүн тал: Бодлого -->
-        <section class="panel problem-panel">
+    <main class="container">
+        <!-- Бодлого сонгох хэсэг -->
+        <div class="problem-selector" style="margin-bottom: 15px; display: flex; gap: 10px;">
+            <button class="btn-outline" onclick="loadProblem(1)" id="btn-prob-1" style="border-color: #38bdf8; color: #38bdf8;">Бодлого 1</button>
+            <button class="btn-outline" onclick="loadProblem(2)" id="btn-prob-2">Бодлого 2</button>
+        </div>
+
+        <section class="problem-section">
             <div class="problem-header">
-                <h1 id="prob-title">Ачаалж байна...</h1>
-                <span class="difficulty easy" id="prob-diff">Амархан</span>
+                <h1 id="prob-title">Уншиж байна...</h1>
+                <span id="prob-diff" class="difficulty-badge">Амархан</span>
             </div>
-            
             <div class="problem-meta">
-                <span><i class="fa-solid fa-stopwatch"></i> Хугацааны хязгаар: 1.0 с</span>
+                <span><i class="fa-solid fa-clock"></i> Хугацааны хязгаар: 1.0 с</span>
                 <span><i class="fa-solid fa-memory"></i> Санах ойн хязгаар: 256 MB</span>
             </div>
-
-            <div class="problem-content">
+            <div class="problem-body">
                 <h3>Бодлогын өгүүлбэр</h3>
-                <p id="prob-desc"></p>
+                <p id="prob-desc">Уншиж байна...</p>
 
                 <h3>Оролт</h3>
-                <p id="prob-input-desc"></p>
+                <p id="prob-input-desc">Уншиж байна...</p>
 
                 <h3>Гаралт</h3>
-                <p id="prob-output-desc"></p>
+                <p id="prob-output-desc">Уншиж байна...</p>
 
                 <div class="sample-box">
                     <div class="sample-column">
                         <h4>Жишээ оролт</h4>
-                        <pre id="sample-in"></pre>
+                        <pre id="sample-in">...</pre>
                     </div>
                     <div class="sample-column">
                         <h4>Жишээ гаралт</h4>
-                        <pre id="sample-out"></pre>
+                        <pre id="sample-out">...</pre>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Баруун тал: Код бичих ба Шалгах -->
-        <section class="panel editor-panel">
+        <section class="editor-section">
             <div class="editor-toolbar">
-                <div class="left-tools">
-                    <label for="language"><i class="fa-solid fa-terminal"></i> Хэл:</label>
+                <div class="lang-select">
+                    <label for="language"><i class="fa-solid fa-code"></i> Хэл:</label>
                     <select id="language" onchange="setDefaultCode()">
                         <option value="cpp">C++ (GCC 10.2)</option>
                         <option value="python">Python 3.10</option>
@@ -93,7 +89,10 @@
             </div>
         </section>
     </main>
+
+    <!-- JSCPP санг эхлээд ачаална -->
     <script src="https://cdn.jsdelivr.net/npm/JSCPP@2.0.9/dist/JSCPP.es5.min.js"></script>
+    <!-- Дараа нь app.js ажиллана -->
     <script src="app.js"></script>
 </body>
 </html>
