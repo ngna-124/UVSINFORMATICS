@@ -5,12 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UVS Informatics - Online Judge</title>
     <link rel="stylesheet" href="style.css">
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-    <!-- Header / Nav Bar -->
     <header class="navbar">
         <div class="logo">
             <i class="fa-solid fa-code"></i>
@@ -22,18 +20,16 @@
             <a href="#"><i class="fa-solid fa-clock-rotate-left"></i> Илгээлтүүд</a>
         </nav>
         <div class="user-menu">
-            <button class="btn-outline"><i class="fa-solid fa-right-to-bracket"></i> Нэвтрэх</button>
+            <button class="btn-outline" onclick="alert('Дараагийн шатанд нэвтрэх хэсэг нэмэгдэнэ!')"><i class="fa-solid fa-right-to-bracket"></i> Нэвтрэх</button>
         </div>
     </header>
 
-    <!-- Main Container -->
     <main class="main-container">
-        
-        <!-- Züün tal: Bodlogiin ögüülber -->
+        <!-- Зүүн тал: Бодлого -->
         <section class="panel problem-panel">
             <div class="problem-header">
-                <h1 id="prob-title">1. Хоёр тооны нийлбэр</h1>
-                <span class="difficulty easy">Амархан</span>
+                <h1 id="prob-title">Ачаалж байна...</h1>
+                <span class="difficulty easy" id="prob-diff">Амархан</span>
             </div>
             
             <div class="problem-meta">
@@ -43,33 +39,33 @@
 
             <div class="problem-content">
                 <h3>Бодлогын өгүүлбэр</h3>
-                <p id="prob-desc">Танд $A$ ба $B$ гэсэн хоёр бүхэл тоо өгөгдөх ба та тэдгээрийн нийлбэрийг олж хэвлэнэ үү.</p>
+                <p id="prob-desc"></p>
 
                 <h3>Оролт</h3>
-                <p>Нэг мөрөнд зайгаар тусгаарлагдсан хоёр бүхэл тоо $A, B$ ($(-10^9 \le A, B \le 10^9)$ өгөгдөнө.</p>
+                <p id="prob-input-desc"></p>
 
                 <h3>Гаралт</h3>
-                <p>$A$ болон $B$ тоонуудын нийлбэрийг гаргана.</p>
+                <p id="prob-output-desc"></p>
 
                 <div class="sample-box">
                     <div class="sample-column">
                         <h4>Жишээ оролт</h4>
-                        <pre id="sample-in">3 5</pre>
+                        <pre id="sample-in"></pre>
                     </div>
                     <div class="sample-column">
                         <h4>Жишээ гаралт</h4>
-                        <pre id="sample-out">8</pre>
+                        <pre id="sample-out"></pre>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Baruun tal: Code Editor bolon Ür dün -->
+        <!-- Баруун тал: Код бичих ба Шалгах -->
         <section class="panel editor-panel">
             <div class="editor-toolbar">
                 <div class="left-tools">
                     <label for="language"><i class="fa-solid fa-terminal"></i> Хэл:</label>
-                    <select id="language">
+                    <select id="language" onchange="setDefaultCode()">
                         <option value="cpp">C++ (GCC 10.2)</option>
                         <option value="python">Python 3.10</option>
                     </select>
@@ -80,7 +76,7 @@
             </div>
 
             <div class="code-area">
-                <textarea id="code-editor" spellcheck="false" placeholder="// Энд C++ эсвэл Python кодоо бичнэ үү..."></textarea>
+                <textarea id="code-editor" spellcheck="false"></textarea>
             </div>
 
             <div class="result-container">
@@ -88,11 +84,10 @@
                     <span>Үр дүн: <strong id="status" class="waiting">Хүлээгдэж байна...</strong></span>
                 </div>
                 <div id="test-results" class="result-body">
-                    <p class="placeholder-text">Кодоо илгээсний дараа тестүүдийн үр дүн энд харагдана.</p>
+                    <p class="placeholder-text">Кодоо бичээд "Илгээх" товчийг дарна уу.</p>
                 </div>
             </div>
         </section>
-
     </main>
 
     <script src="app.js"></script>
