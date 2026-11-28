@@ -1,0 +1,6 @@
+[
+    { "input": "4", "output": "Even" },
+    { "input": "7", "output": "Odd" },
+    { "input": "0", "output": "Even" },
+    { "input": "-3", "output": "Odd" }
+]
