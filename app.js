@@ -33,7 +33,6 @@ window.onload = async () => {
 };
 
 async function runCode(language, code, input) {
-    // CORS алдаанаас зайлсхийхийн тулд өөр public proxy эсвэл өөр endpoint ашиглах
     const apiUrl = "https://emkc.org/api/v2/piston/execute";
     
     const langConfig = {
@@ -51,8 +50,8 @@ async function runCode(language, code, input) {
             language: langConfig[language].language,
             version: langConfig[language].version,
             files: [{ content: code }],
-        }),
-        stdin: input
+            stdin: input
+        })
     });
 
     if (!response.ok) {
@@ -113,9 +112,9 @@ async function submitCode() {
                 break;
             }
         } catch (err) {
-            statusEl.innerText = "Сүлжээний алдаа (CORS/Network Error)";
+            statusEl.innerText = "Сүлжээний алдаа";
             statusEl.className = "wa";
-            resultsEl.innerHTML = `<p style="color: #ef4444;">GitHub Pages (HTTPS) дээрээс гаднын HTTP/API рүү хандахад хөтөч хориг тавьж байна. Үүнийг шийдэхийн тулд backend сервер эсвэл өөрийн Judge0 сервер рүү холбох шаардлагатай.</p>`;
+            resultsEl.innerHTML = `<p style="color: #ef4444;">API сервертэй холбогдоход алдаа гарлаа.</p>`;
             btn.disabled = false;
             return;
         }
@@ -129,6 +128,5 @@ async function submitCode() {
         statusEl.className = "wa";
     }
 
-    btn.disabled/disabled = false;
     btn.disabled = false;
 }
