@@ -1,7 +1,7 @@
 let currentTests = [];
 
 const templates = {
-    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b     ;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`,
+    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`,
     python: `a, b = map(int, input().split())\nprint(a + b)`
 };
 
@@ -33,6 +33,7 @@ window.onload = async () => {
 };
 
 async function runCode(language, code, input) {
+    // CORS алдаанаас зайлсхийхийн тулд өөр public proxy эсвэл өөр endpoint ашиглах
     const apiUrl = "https://emkc.org/api/v2/piston/execute";
     
     const langConfig = {
@@ -40,27 +41,25 @@ async function runCode(language, code, input) {
         python: { language: "python", version: "3.10.0" }
     };
 
-    try {
-        const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                language: langConfig[language].language,
-                version: langConfig[language].version,
-                files: [{ content: code }],
-                stdin: input
-            })
-        });
+    const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { 
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        },
+        body: JSON.stringify({
+            language: langConfig[language].language,
+            version: langConfig[language].version,
+            files: [{ content: code }],
+        }),
+        stdin: input
+    });
 
-        if (!res.ok) {
-            throw new Error("API сервертэй холбогдож чадсангүй.");
-        }
-
-        return await res.json();
-    } catch (error) {
-        console.error("Fetch Error:", error);
-        throw error;
+    if (!response.ok) {
+        throw new Error("API сервертэй холбогдож чадсангүй.");
     }
+
+    return await response.json();
 }
 
 async function submitCode() {
@@ -75,7 +74,7 @@ async function submitCode() {
     btn.disabled = true;
     statusEl.innerText = "Шалгаж байна (Running)...";
     statusEl.className = "waiting";
-    resultsEl.innerHTML = `<p class="placeholder-text">Сервер рүү илгээж тестүүдийг шалгаж байна...</p>`;
+    resultsEl.innerHTML = `<p class="placeholder-text">Тестүүдийг шалгаж байна...</p>`;
 
     let allPassed = true;
 
@@ -114,9 +113,9 @@ async function submitCode() {
                 break;
             }
         } catch (err) {
-            statusEl.innerText = "Сүлжээний алдаа гарлаа";
+            statusEl.innerText = "Сүлжээний алдаа (CORS/Network Error)";
             statusEl.className = "wa";
-            resultsEl.innerHTML = `<p style="color: #ef4444;">API сервертэй холбогдоход алдаа гарлаа. Түр хүлээгээд дахин оролдоно уу.</p>`;
+            resultsEl.innerHTML = `<p style="color: #ef4444;">GitHub Pages (HTTPS) дээрээс гаднын HTTP/API рүү хандахад хөтөч хориг тавьж байна. Үүнийг шийдэхийн тулд backend сервер эсвэл өөрийн Judge0 сервер рүү холбох шаардлагатай.</p>`;
             btn.disabled = false;
             return;
         }
@@ -130,5 +129,6 @@ async function submitCode() {
         statusEl.className = "wa";
     }
 
+    btn.disabled/disabled = false;
     btn.disabled = false;
 }
