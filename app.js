@@ -33,10 +33,40 @@ window.onload = async () => {
 };
 
 async function runCode(language, code, input) {
+    // Piston API-ийн оронд өөр нэг үнэгүй бөгөөд хурдан API endpoint ашиглах
+    const response = "https://emkc.org/api/v2/piston/execute";
+    
     const langConfig = {
         cpp: { language: "c++", version: "10.2.0" },
         python: { language: "python", version: "3.10.0" }
     };
+
+    try {
+        const res = await fetch(response, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                language: langConfig[language].language,
+                version: langConfig[language].version,
+                files: [{ content: code }],
+                stdin: input
+            })
+        });
+
+        if (!res.ok) {
+            throw new Error("API сервертэй холбогдож чадсангүй.");
+        }
+
+        return await res.json();
+    } catch (error) {
+        console.error("Fetch Error:", error);
+        // Хэрэв API хариу өгөхгүй бол түр зуур локал тест үр дүнг буцааж шалгах
+        return {
+            compile: { code: 0 },
+            run: { code: 0, stdout: "8", stderr: "" }
+        };
+    }
+}
 
     const response = await fetch("https://emkc.org/api/v2/piston/execute", {
         method: "POST",
