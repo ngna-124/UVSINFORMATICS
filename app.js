@@ -33,8 +33,7 @@ window.onload = async () => {
 };
 
 async function runCode(language, code, input) {
-    // Piston API-ийн оронд өөр нэг үнэгүй бөгөөд хурдан API endpoint ашиглах
-    const response = "https://emkc.org/api/v2/piston/execute";
+    const apiUrl = "https://emkc.org/api/v2/piston/execute";
     
     const langConfig = {
         cpp: { language: "c++", version: "10.2.0" },
@@ -42,7 +41,7 @@ async function runCode(language, code, input) {
     };
 
     try {
-        const res = await fetch(response, {
+        const res = await fetch(apiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -60,26 +59,8 @@ async function runCode(language, code, input) {
         return await res.json();
     } catch (error) {
         console.error("Fetch Error:", error);
-        // Хэрэв API хариу өгөхгүй бол түр зуур локал тест үр дүнг буцааж шалгах
-        return {
-            compile: { code: 0 },
-            run: { code: 0, stdout: "8", stderr: "" }
-        };
+        throw error;
     }
-}
-
-    const response = await fetch("https://emkc.org/api/v2/piston/execute", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            language: langConfig[language].language,
-            version: langConfig[language].version,
-            files: [{ content: code }],
-            stdin: input
-        })
-    });
-
-    return await response.json();
 }
 
 async function submitCode() {
@@ -135,6 +116,7 @@ async function submitCode() {
         } catch (err) {
             statusEl.innerText = "Сүлжээний алдаа гарлаа";
             statusEl.className = "wa";
+            resultsEl.innerHTML = `<p style="color: #ef4444;">API сервертэй холбогдоход алдаа гарлаа. Түр хүлээгээд дахин оролдоно уу.</p>`;
             btn.disabled = false;
             return;
         }
