@@ -118,8 +118,8 @@ async function loadProblems() {
         await loadProblem(defaultProblem.id);
 
     } catch (error) {
-        console.error("Problem loading error:", error);
-        setStatus("Бодлогын мэдээлэл татахад алдаа гарлаа", "wa");
+        console.error("Problem detail error:", error);
+        setStatus("Бодлого татахад алдаа гарлаа: " + error.message, "wa");
     }
 }
 
