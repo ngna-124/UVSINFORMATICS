@@ -130,7 +130,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         problem_id: Number(problemId),
-                        code: code,
+                        source_code: code, // ЗАСВАР: code биш source_code болголоо
                         language: 'cpp',
                         user_id: user.id
                     })
