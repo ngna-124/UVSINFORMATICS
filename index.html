@@ -3,46 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NGNA Judge Platform</title>
-    <!-- Tailwind CSS ашиглавал илүү цэвэрхэн харагдана -->
+    <title>UVS INFORMATICS</title>
+    <!-- Tailwind CSS ашиглаж байна -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white font-sans">
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
 
     <!-- Header / Navbar -->
     <header class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="text-xl font-bold text-indigo-400">NGNA Judge</div>
+            <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
             <nav class="flex space-x-6 items-center">
-                <a href="index.html" class="hover:text-indigo-400">Нүүр</a>
+                <a href="index.html" class="hover:text-indigo-400 text-indigo-400 font-semibold">Нүүр</a>
                 <a href="problems.html" class="hover:text-indigo-400">Бодлогууд</a>
                 <a href="leaderboard.html" class="hover:text-indigo-400">Чансаа (Rank)</a>
                 
                 <!-- Нэвтрэх / Бүртгүүлэх товчнууд -->
-                <button onclick="openLoginModal()" class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700">Нэвтрэх</button>
-                <button onclick="openRegisterModal()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700">Бүртгүүлэх</button>
+                <button onclick="openLoginModal()" class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700 transition">Нэвтрэх</button>
+                <button onclick="openRegisterModal()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700 transition">Бүртгүүлэх</button>
             </nav>
         </div>
     </header>
 
     <!-- Hero Section -->
-    <main class="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 class="text-4xl md:text-6xl font-extrabold mb-6">C++ Код Шалгах Ухаалаг Платформ</h1>
-        <p class="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">Өөрийнхөө програмчлах ур чадварыг сорьж, бодлого бодон оноо цуглуулж, бусадтай чансаагаараа өрсөлдөөрэй.</p>
+    <main class="max-w-7xl mx-auto px-4 py-20 text-center my-auto">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6">UVS INFORMATICS</h1>
+        <p class="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">C++ код шалгах, бодлого бодон оноо цуглуулж, өөрийн чансааг сорих олон хэрэглэгчийн платформ.</p>
         
         <!-- Бодлого руу орох товч -->
-        <a href="problems.html" class="bg-indigo-500 hover:bg-indigo-600 text-white text-lg font-semibold px-8 py-4 rounded-xl shadow-lg transition">
+        <a href="problems.html" class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white text-lg font-semibold px-8 py-4 rounded-xl shadow-lg transition">
             Бодлогууд руу орох 🚀
         </a>
     </main>
 
     <!-- Footer -->
-    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm mt-20">
-        &copy; 2026 NGNA Judge System. Бүх эрх хуулиар хамгаалагдсан.
+    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+        &copy; 2026 UVS INFORMATICS. Бүх эрх хуулиар хамгаалагдсан.
     </footer>
 
     <script>
-        // Энд нэвтрэх болон бүртгүүлэх модал цонх нээх JS функцүүд бичигдэнэ
         function openLoginModal() {
             alert("Нэвтрэх цонх удахгүй нээгдэнэ.");
         }
