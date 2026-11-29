@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Чансаа - UVS INFORMATICS</title>
+    <!-- Tailwind CSS ашиглаж байна -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white font-sans min-h-screen">
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
 
-    <!-- Header -->
+    <!-- Header / Navbar -->
     <header class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
@@ -21,7 +22,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-4xl mx-auto px-4 py-10">
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-grow">
         <h1 class="text-3xl font-extrabold mb-6">🏆 Шилдэг Оюунчид (Leaderboard)</h1>
         
         <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-lg">
@@ -34,17 +35,24 @@
                     </tr>
                 </thead>
                 <tbody id="leaderboard-list" class="divide-y divide-gray-700">
-                    <!-- JS-ээр өгөгдөл орж ирнэ -->
+                    <!-- JS-ээр өгөгдөл энд орж ирнэ -->
                 </tbody>
             </table>
         </div>
     </main>
 
+    <!-- Footer -->
+    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+        &copy; 2026 UVS INFORMATICS. Бүх эрх хуулиар хамгаалагдсан.
+    </footer>
+
     <script>
+        // Render дээрх backend серверийн URL
+        const API_URL = 'https://ngna-judge-backend.onrender.com';
+
         async function fetchLeaderboard() {
             try {
-                // Хэрэв backend дээрээ /api/users эсвэл /api/leaderboard endpoint хийсэн бол үүгээр татна
-                const response = await fetch('/api/users');
+                const response = await fetch(`${API_URL}/api/users`);
                 const users = await response.json();
                 
                 // Оноогоор нь буурахаар эрэмбэлэх
@@ -53,6 +61,11 @@
                 const tbody = document.getElementById('leaderboard-list');
                 tbody.innerHTML = '';
 
+                if (!users || users.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-gray-400">Хэрэглэгч олдсонгүй.</td></tr>`;
+                    return;
+                }
+
                 users.forEach((u, index) => {
                     let rankIcon = `#${index + 1}`;
                     if (index === 0) rankIcon = '🥇 1';
@@ -60,7 +73,7 @@
                     else if (index === 2) rankIcon = '🥉 3';
 
                     tbody.innerHTML += `
-                        <tr class="hover:bg-gray-750 transition">
+                        <tr class="hover:bg-gray-700/50 transition">
                             <td class="py-4 px-6 text-center font-bold text-yellow-400">${rankIcon}</td>
                             <td class="py-4 px-6 font-semibold">${u.username}</td>
                             <td class="py-4 px-6 text-right font-mono text-indigo-300">${u.score} оноо</td>
@@ -69,6 +82,9 @@
                 });
             } catch (err) {
                 console.error("Чансааны мэдээлэл авахад алдаа гарлаа:", err);
+                document.getElementById('leaderboard-list').innerHTML = `
+                    <tr><td colspan="3" class="py-4 text-center text-red-400">Сервертэй холбогдоход алдаа гарлаа.</td></tr>
+                `;
             }
         }
 
