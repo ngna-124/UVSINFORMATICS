@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Бодлогууд - UVS INFORMATICS</title>
+    <!-- Tailwind CSS ашиглаж байна -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white font-sans min-h-screen">
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
 
-    <!-- Header -->
+    <!-- Header / Navbar -->
     <header class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
@@ -21,15 +22,15 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 py-10">
+    <main class="max-w-6xl mx-auto px-4 py-10 flex-grow">
         <h1 class="text-3xl font-extrabold mb-6">Програмчлалын Бодлогууд</h1>
         
         <!-- Filter buttons -->
         <div class="flex space-x-4 mb-6">
-            <button onclick="filterProblems('All')" class="bg-indigo-600 px-4 py-2 rounded text-sm hover:bg-indigo-700">Бүгд</button>
-            <button onclick="filterProblems('Easy')" class="bg-green-600 px-4 py-2 rounded text-sm hover:bg-green-700">Easy</button>
-            <button onclick="filterProblems('Medium')" class="bg-yellow-600 px-4 py-2 rounded text-sm hover:bg-yellow-700">Medium</button>
-            <button onclick="filterProblems('Hard')" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700">Hard</button>
+            <button onclick="filterProblems('All')" class="bg-indigo-600 px-4 py-2 rounded text-sm hover:bg-indigo-700 transition">Бүгд</button>
+            <button onclick="filterProblems('Easy')" class="bg-green-600 px-4 py-2 rounded text-sm hover:bg-green-700 transition">Easy</button>
+            <button onclick="filterProblems('Medium')" class="bg-yellow-600 px-4 py-2 rounded text-sm hover:bg-yellow-700 transition">Medium</button>
+            <button onclick="filterProblems('Hard')" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700 transition">Hard</button>
         </div>
 
         <!-- Problems Table -->
@@ -50,16 +51,26 @@
         </div>
     </main>
 
+    <!-- Footer -->
+    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+        &copy; 2026 UVS INFORMATICS. Бүх эрх хуулиар хамгаалагдсан.
+    </footer>
+
     <script>
+        // Render дээрх backend серверийн URL
+        const API_URL = 'https://ngna-judge-backend.onrender.com';
         let allProblems = [];
 
         async function fetchProblems() {
             try {
-                const response = await fetch('/api/problems');
+                const response = await fetch(`${API_URL}/api/problems`);
                 allProblems = await response.json();
                 displayProblems(allProblems);
             } catch (err) {
                 console.error("Бодлого татахад алдаа гарлаа:", err);
+                document.getElementById('problems-list').innerHTML = `
+                    <tr><td colspan="4" class="py-4 text-center text-red-400">Сервертэй холбогдоход алдаа гарлаа.</td></tr>
+                `;
             }
         }
 
@@ -67,7 +78,7 @@
             const tbody = document.getElementById('problems-list');
             tbody.innerHTML = '';
 
-            if (problems.length === 0) {
+            if (!problems || problems.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-400">Бодлого олдсонгүй.</td></tr>`;
                 return;
             }
@@ -79,7 +90,7 @@
                 else if (p.difficulty === 'Hard') badgeColor = 'bg-red-600 text-red-100';
 
                 tbody.innerHTML += `
-                    <tr class="hover:bg-gray-750 transition">
+                    <tr class="hover:bg-gray-700/50 transition">
                         <td class="py-4 px-6 font-mono text-indigo-300">${p.id}</td>
                         <td class="py-4 px-6 font-semibold">${p.title}</td>
                         <td class="py-4 px-6"><span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${p.difficulty}</span></td>
