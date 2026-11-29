@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бодлогууд - UVS INFORMATICS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
+            <nav class="flex space-x-6 items-center">
+                <a href="index.html" class="hover:text-indigo-400">Нүүр</a>
+                <a href="problems.html" class="text-indigo-400 font-semibold">Бодлогууд</a>
+                <a href="leaderboard.html" class="hover:text-indigo-400">Чансаа</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-10">
+        <h1 class="text-3xl font-extrabold mb-6">Програмчлалын Бодлогууд</h1>
+        
+        <!-- Filter buttons -->
+        <div class="flex space-x-4 mb-6">
+            <button onclick="filterProblems('All')" class="bg-indigo-600 px-4 py-2 rounded text-sm hover:bg-indigo-700">Бүгд</button>
+            <button onclick="filterProblems('Easy')" class="bg-green-600 px-4 py-2 rounded text-sm hover:bg-green-700">Easy</button>
+            <button onclick="filterProblems('Medium')" class="bg-yellow-600 px-4 py-2 rounded text-sm hover:bg-yellow-700">Medium</button>
+            <button onclick="filterProblems('Hard')" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700">Hard</button>
+        </div>
+
+        <!-- Problems Table -->
+        <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-lg">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-300 text-sm uppercase">
+                        <th class="py-3 px-6">ID</th>
+                        <th class="py-3 px-6">Бодлогын нэр</th>
+                        <th class="py-3 px-6">Хүндрэл</th>
+                        <th class="py-3 px-6 text-center">Үйлдэл</th>
+                    </tr>
+                </thead>
+                <tbody id="problems-list" class="divide-y divide-gray-700">
+                    <!-- JavaScript-ээр өгөгдөл энд орж ирнэ -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        let allProblems = [];
+
+        async function fetchProblems() {
+            try {
+                const response = await fetch('/api/problems');
+                allProblems = await response.json();
+                displayProblems(allProblems);
+            } catch (err) {
+                console.error("Бодлого татахад алдаа гарлаа:", err);
+            }
+        }
+
+        function displayProblems(problems) {
+            const tbody = document.getElementById('problems-list');
+            tbody.innerHTML = '';
+
+            if (problems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-400">Бодлого олдсонгүй.</td></tr>`;
+                return;
+            }
+
+            problems.forEach(p => {
+                let badgeColor = 'bg-gray-600';
+                if (p.difficulty === 'Easy') badgeColor = 'bg-green-600 text-green-100';
+                else if (p.difficulty === 'Medium') badgeColor = 'bg-yellow-600 text-yellow-100';
+                else if (p.difficulty === 'Hard') badgeColor = 'bg-red-600 text-red-100';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-750 transition">
+                        <td class="py-4 px-6 font-mono text-indigo-300">${p.id}</td>
+                        <td class="py-4 px-6 font-semibold">${p.title}</td>
+                        <td class="py-4 px-6"><span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${p.difficulty}</span></td>
+                        <td class="py-4 px-6 text-center">
+                            <a href="problem-detail.html?id=${p.id}" class="bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded text-sm transition">Бодох</a>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterProblems(level) {
+            if (level === 'All') {
+                displayProblems(allProblems);
+            } else {
+                const filtered = allProblems.filter(p => p.difficulty === level);
+                displayProblems(filtered);
+            }
+        }
+
+        fetchProblems();
+    </script>
+</body>
+</html>
