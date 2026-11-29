@@ -64,7 +64,11 @@
         async function fetchProblems() {
             try {
                 const response = await fetch(`${API_URL}/api/problems`);
-                allProblems = await response.json();
+                const data = await response.json();
+                
+                // Backend-ээс объект хэлбэрээр ирж буй тул problems массивыг нь авна
+                allProblems = data.problems || data;
+                
                 displayProblems(allProblems);
             } catch (err) {
                 console.error("Бодлого татахад алдаа гарлаа:", err);
