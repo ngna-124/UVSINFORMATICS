@@ -130,20 +130,29 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         problem_id: Number(problemId),
-                        source_code: code, // ЗАСВАР: code биш source_code болголоо
-                        language: 'cpp',
+                        source_code: code,
+                        language: 'cpp20', // cpp20 стандартаар зөв явуулж байна
                         user_id: user.id
                     })
                 });
                 const data = await res.json();
 
                 if (res.ok) {
+                    let statusText = data.status || 'Амжилттай';
+                    let isAccepted = statusText.toLowerCase().includes('accepted') || statusText.includes('Зөв') || res.status === 200;
+
                     resultBox.innerHTML = `
-                        <p class="text-green-400 font-bold mb-1">Үр дүн: ${data.status || 'Амжилттай'}</p>
-                        <p class="text-sm text-gray-300">${data.message || ''}</p>
+                        <p class="text-green-400 font-bold mb-1">Үр дүн: ${statusText}</p>
+                        <p class="text-sm text-gray-300">${data.message || 'Код амжилттай шалгагдлаа!'}</p>
                     `;
+
+                    // Хэрэв бодлого зөв бодогдсон бол хэрэглэгчийн LocalStorage дээрх оноог шинэчлэх
+                    if (isAccepted && user.score !== undefined) {
+                        user.score += 10; // Бодлого бүрт 10 оноо нэмэх жишээгээр
+                        localStorage.setItem('user', JSON.stringify(user));
+                    }
                 } else {
-                    resultBox.innerHTML = `<p class="text-red-400">Алдаа: ${data.error || 'Шалгахад алдаа гарлаа'}</p>`;
+                    resultBox.innerHTML = `<p class="text-red-400">Үр дүн: ${data.status || 'Буруу'}</p><p class="text-sm text-gray-300">${data.error || data.message || ''}</p>`;
                 }
             } catch (err) {
                 console.error(err);
