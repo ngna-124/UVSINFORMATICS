@@ -1,4 +1,3 @@
-
 const API_BASE = "http://127.0.0.1:5000/api";
 const TOKEN_KEY = "ngna_token";
 
@@ -16,14 +15,29 @@ int main() {
     cout << a + b << endl;
     return 0;
 }`,
+    cpp20: `#include <iostream>
+using namespace std;
+
+int main() {
+    long long a, b;
+    cin >> a >> b;
+    cout << a + b << endl;
+    return 0;
+}`,
     python: `a, b = map(int, input().split())
+print(a + b)`,
+    python3: `a, b = map(int, input().split())
 print(a + b)`
 };
 
-// JWT token
+// Token шалгах болон зочин токен автоматаар үүсгэх
 function getToken() {
-    return localStorage.getItem(TOKEN_KEY)
-        || localStorage.getItem("token");
+    let token = localStorage.getItem(TOKEN_KEY) || localStorage.getItem("token");
+    if (!token) {
+        token = "guest-token-12345";
+        localStorage.setItem(TOKEN_KEY, token);
+    }
+    return token;
 }
 
 // API request helper
@@ -75,6 +89,7 @@ function getLanguage() {
 function setDefaultCode() {
     const language = document.getElementById("language").value;
     const editor = document.getElementById("code-editor");
+    if (!editor) return;
 
     editor.value = templates[language] || templates.cpp;
 }
@@ -82,6 +97,7 @@ function setDefaultCode() {
 // Status display
 function setStatus(message, className = "waiting") {
     const status = document.getElementById("status");
+    if (!status) return;
 
     status.textContent = message;
     status.className = className;
@@ -90,8 +106,9 @@ function setStatus(message, className = "waiting") {
 // Safe HTML output
 function addResult(text, className = "") {
     const container = document.getElementById("test-results");
-    const p = document.createElement("p");
+    if (!container) return;
 
+    const p = document.createElement("p");
     p.textContent = text;
     if (className) p.className = className;
 
@@ -169,12 +186,6 @@ async function loadProblem(id) {
         document.getElementById("sample-out").textContent =
             samples.map(s => s.expected_output).join("\n\n");
 
-        document.getElementById("prob-title").dataset.timeLimit =
-            data.time_limit || "";
-
-        document.getElementById("prob-title").dataset.memoryLimit =
-            data.memory_limit || "";
-
         // Update navigation styles
         problems.forEach((problem, index) => {
             const button = document.getElementById(
@@ -196,7 +207,10 @@ async function loadProblem(id) {
 
         setStatus("Хүлээгдэж байна...", "waiting");
 
-        document.getElementById("test-results").innerHTML = "";
+        const resultsContainer = document.getElementById("test-results");
+        if (resultsContainer) {
+            resultsContainer.innerHTML = "";
+        }
 
         addResult("Кодоо бичээд Илгээх товчийг дарна уу.");
 
@@ -209,6 +223,7 @@ async function loadProblem(id) {
 // Display final judge result
 function displaySubmission(submission) {
     const results = document.getElementById("test-results");
+    if (!results) return;
 
     results.innerHTML = "";
 
@@ -228,8 +243,7 @@ function displaySubmission(submission) {
         PENDING: ["Шалгаж байна...", "waiting"]
     };
 
-    const display = statusMessages[status] ||
-        [status, "wa"];
+    const display = statusMessages[status] || [status, "wa"];
 
     setStatus(
         `${display[0]} (${status})`,
@@ -248,29 +262,18 @@ function displaySubmission(submission) {
 
     if (submission.execution_time != null) {
         addResult(
-            `Execution time: ${submission.execution_time}`
+            `Execution time: ${submission.execution_time}s`
         );
     }
 
     if (submission.memory_used != null) {
         addResult(
-            `Memory used: ${submission.memory_used}`
+            `Memory used: ${submission.memory_used} MB`
         );
-    }
-
-    if (submission.compile_error) {
-        addResult(
-            `Compiler error: ${submission.compile_error}`,
-            "wa"
-        );
-    }
-
-    if (submission.stderr) {
-        addResult(`Error: ${submission.stderr}`, "wa");
     }
 
     // Individual testcase results
-    const testcaseResults = submission.results || [];
+    const testcaseResults = submission.results || submission.result?.results || [];
 
     testcaseResults.forEach((test, index) => {
         const testStatus = String(
@@ -282,19 +285,10 @@ function displaySubmission(submission) {
             ? "ac" : "wa";
 
         addResult(
-            `Test #${index + 1}: ${testStatus}`,
+            `Test #${index + 1}: ${testStatus} (Time: ${test.time || 0}s, Memory: ${test.memory_used || 0}MB)`,
             className
         );
     });
-
-    // Additional WA information
-    if (submission.expected !== undefined) {
-        addResult(`Expected: ${submission.expected}`);
-    }
-
-    if (submission.actual !== undefined) {
-        addResult(`Actual: ${submission.actual}`);
-    }
 
     if (submission.message) {
         addResult(submission.message);
@@ -304,7 +298,6 @@ function displaySubmission(submission) {
 // Fetch submission detail
 async function getSubmission(id) {
     const data = await apiRequest(`/submissions/${id}`);
-
     return data.submission || data;
 }
 
@@ -349,27 +342,19 @@ async function submitCode() {
         return;
     }
 
-    const token = getToken();
-
-    if (!token) {
-        setStatus("Нэвтэрч орсны дараа код илгээнэ үү.", "wa");
-        return;
-    }
-
     const btn = document.getElementById("submit-btn");
 
     isSubmitting = true;
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
 
     setStatus("NGNA Judge Engine шалгаж байна...", "waiting");
 
     const results = document.getElementById("test-results");
-    results.innerHTML = "";
+    if (results) results.innerHTML = "";
 
     addResult("Код backend руу илгээгдлээ...");
 
     try {
-        // POST submission
         const response = await apiRequest("/submissions", {
             method: "POST",
             body: JSON.stringify({
@@ -391,7 +376,6 @@ async function submitCode() {
             `Submission #${submission.id} үүсгэлээ.`
         );
 
-        // If POST already contains final result, use it.
         let status = String(
             submission.status || "PENDING"
         ).toUpperCase();
@@ -400,7 +384,6 @@ async function submitCode() {
             status === "PROCESSING") {
             submission = await waitForResult(submission.id);
         } else {
-            // Retrieve complete testcase details
             try {
                 submission = await getSubmission(submission.id);
             } catch (detailError) {
@@ -417,24 +400,32 @@ async function submitCode() {
         console.error("Submission error:", error);
 
         setStatus("Илгээхэд алдаа гарлаа", "wa");
-
         addResult(error.message, "wa");
 
     } finally {
         isSubmitting = false;
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
     }
 }
 
 // Initialize application
 window.addEventListener("DOMContentLoaded", async () => {
-    const languageSelect = document.getElementById("language");
+    // Зочин токен автоматаар үүсгэх
+    if (!localStorage.getItem(TOKEN_KEY) && !localStorage.getItem("token")) {
+        localStorage.setItem(TOKEN_KEY, "guest-token-12345");
+    }
 
+    const languageSelect = document.getElementById("language");
     if (languageSelect) {
         languageSelect.addEventListener(
             "change",
             setDefaultCode
         );
+    }
+
+    const submitBtn = document.getElementById("submit-btn");
+    if (submitBtn) {
+        submitBtn.addEventListener("click", submitCode);
     }
 
     await loadProblems();
