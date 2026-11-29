@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чансаа - UVS INFORMATICS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
+            <nav class="flex space-x-6 items-center">
+                <a href="index.html" class="hover:text-indigo-400">Нүүр</a>
+                <a href="problems.html" class="hover:text-indigo-400">Бодлогууд</a>
+                <a href="leaderboard.html" class="text-indigo-400 font-semibold">Чансаа</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-10">
+        <h1 class="text-3xl font-extrabold mb-6">🏆 Шилдэг Оюунчид (Leaderboard)</h1>
+        
+        <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-lg">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-300 text-sm uppercase">
+                        <th class="py-3 px-6 text-center">Байр</th>
+                        <th class="py-3 px-6">Хэрэглэгчийн нэр</th>
+                        <th class="py-3 px-6 text-right">Оноо</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-list" class="divide-y divide-gray-700">
+                    <!-- JS-ээр өгөгдөл орж ирнэ -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function fetchLeaderboard() {
+            try {
+                // Хэрэв backend дээрээ /api/users эсвэл /api/leaderboard endpoint хийсэн бол үүгээр татна
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                
+                // Оноогоор нь буурахаар эрэмбэлэх
+                users.sort((a, b) => b.score - a.score);
+
+                const tbody = document.getElementById('leaderboard-list');
+                tbody.innerHTML = '';
+
+                users.forEach((u, index) => {
+                    let rankIcon = `#${index + 1}`;
+                    if (index === 0) rankIcon = '🥇 1';
+                    else if (index === 1) rankIcon = '🥈 2';
+                    else if (index === 2) rankIcon = '🥉 3';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-750 transition">
+                            <td class="py-4 px-6 text-center font-bold text-yellow-400">${rankIcon}</td>
+                            <td class="py-4 px-6 font-semibold">${u.username}</td>
+                            <td class="py-4 px-6 text-right font-mono text-indigo-300">${u.score} оноо</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Чансааны мэдээлэл авахад алдаа гарлаа:", err);
+            }
+        }
+
+        fetchLeaderboard();
+    </script>
+</body>
+</html>
