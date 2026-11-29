@@ -1,182 +1,441 @@
-let currentTests = [];
-let currentProblemId = 1;
+
+const API_BASE = "http://127.0.0.1:5000/api";
+const TOKEN_KEY = "ngna_token";
+
+let currentProblemId = 10001;
+let problems = [];
+let isSubmitting = false;
 
 const templates = {
-    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    if (cin >> n) {\n        if (n % 2 == 0) cout << "Even" << endl;\n        else cout << "Odd" << endl;\n    }\n    return 0;\n}`,
-    python: `n = int(input())\nprint("Even" if n % 2 == 0 else "Odd")`
+    cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    long long a, b;
+    cin >> a >> b;
+    cout << a + b << endl;
+    return 0;
+}`,
+    python: `a, b = map(int, input().split())
+print(a + b)`
 };
 
+// JWT token
+function getToken() {
+    return localStorage.getItem(TOKEN_KEY)
+        || localStorage.getItem("token");
+}
+
+// API request helper
+async function apiRequest(endpoint, options = {}) {
+    const token = getToken();
+
+    const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+    };
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || data.message ||
+            `API Error: ${response.status}`
+        );
+    }
+
+    return data;
+}
+
+// Language mapping
+function getLanguage() {
+    const selected = document.getElementById("language").value;
+
+    if (selected === "cpp" || selected === "cpp20") {
+        return "cpp20";
+    }
+
+    if (selected === "python" || selected === "python3") {
+        return "python3";
+    }
+
+    return selected;
+}
+
+// Default code
 function setDefaultCode() {
-    const lang = document.getElementById('language').value;
-    if (currentProblemId === 1) {
-        if (lang === 'cpp') {
-            document.getElementById('code-editor').value = `#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    if (cin >> a >> b) {\n        cout << a + b << endl;\n    }\n    return 0;\n}`;
-        } else {
-            document.getElementById('code-editor').value = `a, b = map(int, input().split())\nprint(a + b)`;
+    const language = document.getElementById("language").value;
+    const editor = document.getElementById("code-editor");
+
+    editor.value = templates[language] || templates.cpp;
+}
+
+// Status display
+function setStatus(message, className = "waiting") {
+    const status = document.getElementById("status");
+
+    status.textContent = message;
+    status.className = className;
+}
+
+// Safe HTML output
+function addResult(text, className = "") {
+    const container = document.getElementById("test-results");
+    const p = document.createElement("p");
+
+    p.textContent = text;
+    if (className) p.className = className;
+
+    container.appendChild(p);
+}
+
+// Load all problems
+async function loadProblems() {
+    try {
+        const data = await apiRequest("/problems");
+
+        problems = data.problems || [];
+
+        if (problems.length === 0) {
+            throw new Error("Бодлого олдсонгүй.");
         }
-    } else {
-        document.getElementById('code-editor').value = templates[lang];
-    }
-}
 
-async function loadProblem(id) {
-    currentProblemId = id;
-    setDefaultCode();
+        renderProblemButtons();
 
-    document.getElementById('btn-prob-1').style.borderColor = (id === 1) ? "#38bdf8" : "#334155";
-    document.getElementById('btn-prob-1').style.color = (id === 1) ? "#38bdf8" : "#94a3b8";
-    
-    document.getElementById('btn-prob-2').style.borderColor = (id === 2) ? "#38bdf8" : "#334155";
-    document.getElementById('btn-prob-2').style.color = (id === 2) ? "#38bdf8" : "#94a3b8";
+        const defaultProblem = problems.find(
+            p => Number(p.id) === 10001
+        ) || problems[0];
 
-    try {
-        const infoRes = await fetch(`problems/problem-${id}/info.json`);
-        const info = await infoRes.json();
+        await loadProblem(defaultProblem.id);
 
-        document.getElementById('prob-title').innerText = info.title;
-        document.getElementById('prob-diff').innerText = info.difficulty;
-        document.getElementById('prob-desc').innerText = info.description;
-        document.getElementById('prob-input-desc').innerText = info.inputDesc;
-        document.getElementById('prob-output-desc').innerText = info.outputDesc;
-        document.getElementById('sample-in').innerText = info.sampleInput;
-        document.getElementById('sample-out').innerText = info.sampleOutput;
-
-        const testRes = await fetch(`problems/problem-${id}/tests.json`);
-        currentTests = await testRes.json();
-        
-        document.getElementById('status').innerText = "Хүлээгдэж байна...";
-        document.getElementById('status').className = "waiting";
-        document.getElementById('test-results').innerHTML = `<p class="placeholder-text">Кодоо бичээд "Илгээх" товчийг дарна уу.</p>`;
     } catch (error) {
-        console.error("Бодлогын файл уншихад алдаа гарлаа:", error);
+        console.error("Problem loading error:", error);
+        setStatus("Бодлогын мэдээлэл татахад алдаа гарлаа", "wa");
     }
 }
 
-window.onload = async () => {
-    await loadProblem(1);
-};
+// Render problem navigation
+function renderProblemButtons() {
+    problems.forEach((problem, index) => {
+        const button = document.getElementById(
+            `btn-prob-${index + 1}`
+        );
 
-// 100% үнэгүй, ямар ч түлхүүр шаардахгүй Wandbox API ашиглан код шалгах
-async function runCode(language, code, input) {
-    const compiler = (language === "cpp") ? "gcc-head" : "cpython-head";
+        if (!button) return;
+
+        button.textContent = `${problem.id} - ${problem.title}`;
+        button.onclick = () => loadProblem(problem.id);
+    });
+}
+
+// Load a single problem
+async function loadProblem(id) {
+    if (isSubmitting) return;
+
+    currentProblemId = Number(id);
 
     try {
-        const response = await fetch("https://wandbox.org/api/compile.json", {
+        const data = await apiRequest(`/problems/${id}`);
+
+        document.getElementById("prob-title").textContent =
+            data.title || "Untitled";
+
+        document.getElementById("prob-diff").textContent =
+            data.difficulty || "";
+
+        document.getElementById("prob-desc").textContent =
+            data.description || "";
+
+        document.getElementById("prob-input-desc").textContent =
+            data.input_description || data.inputDesc || "";
+
+        document.getElementById("prob-output-desc").textContent =
+            data.output_description || data.outputDesc || "";
+
+        const samples = data.samples || [];
+
+        document.getElementById("sample-in").textContent =
+            samples.map(s => s.input).join("\n\n");
+
+        document.getElementById("sample-out").textContent =
+            samples.map(s => s.expected_output).join("\n\n");
+
+        document.getElementById("prob-title").dataset.timeLimit =
+            data.time_limit || "";
+
+        document.getElementById("prob-title").dataset.memoryLimit =
+            data.memory_limit || "";
+
+        // Update navigation styles
+        problems.forEach((problem, index) => {
+            const button = document.getElementById(
+                `btn-prob-${index + 1}`
+            );
+
+            if (!button) return;
+
+            const active = Number(problem.id) === currentProblemId;
+
+            button.style.borderColor = active
+                ? "#38bdf8" : "#334155";
+
+            button.style.color = active
+                ? "#38bdf8" : "#94a3b8";
+        });
+
+        setDefaultCode();
+
+        setStatus("Хүлээгдэж байна...", "waiting");
+
+        document.getElementById("test-results").innerHTML = "";
+
+        addResult("Кодоо бичээд Илгээх товчийг дарна уу.");
+
+    } catch (error) {
+        console.error("Problem detail error:", error);
+        setStatus("Бодлого татахад алдаа гарлаа", "wa");
+    }
+}
+
+// Display final judge result
+function displaySubmission(submission) {
+    const results = document.getElementById("test-results");
+
+    results.innerHTML = "";
+
+    const status = String(
+        submission.status ||
+        submission.result?.status ||
+        "RE"
+    ).toUpperCase();
+
+    const statusMessages = {
+        AC: ["Accepted", "ac"],
+        WA: ["Wrong Answer", "wa"],
+        TLE: ["Time Limit Exceeded", "wa"],
+        MLE: ["Memory Limit Exceeded", "wa"],
+        RE: ["Runtime Error", "wa"],
+        CE: ["Compilation Error", "wa"],
+        PENDING: ["Шалгаж байна...", "waiting"]
+    };
+
+    const display = statusMessages[status] ||
+        [status, "wa"];
+
+    setStatus(
+        `${display[0]} (${status})`,
+        display[1]
+    );
+
+    addResult(
+        `Submission ID: ${submission.id ?? "Unknown"}`
+    );
+
+    if (submission.passed_testcases !== undefined) {
+        addResult(
+            `Passed: ${submission.passed_testcases} / ${submission.total_testcases ?? "?"}`
+        );
+    }
+
+    if (submission.execution_time != null) {
+        addResult(
+            `Execution time: ${submission.execution_time}`
+        );
+    }
+
+    if (submission.memory_used != null) {
+        addResult(
+            `Memory used: ${submission.memory_used}`
+        );
+    }
+
+    if (submission.compile_error) {
+        addResult(
+            `Compiler error: ${submission.compile_error}`,
+            "wa"
+        );
+    }
+
+    if (submission.stderr) {
+        addResult(`Error: ${submission.stderr}`, "wa");
+    }
+
+    // Individual testcase results
+    const testcaseResults = submission.results || [];
+
+    testcaseResults.forEach((test, index) => {
+        const testStatus = String(
+            test.status || "Unknown"
+        ).toUpperCase();
+
+        const className = testStatus === "AC" ||
+            testStatus === "PASSED"
+            ? "ac" : "wa";
+
+        addResult(
+            `Test #${index + 1}: ${testStatus}`,
+            className
+        );
+    });
+
+    // Additional WA information
+    if (submission.expected !== undefined) {
+        addResult(`Expected: ${submission.expected}`);
+    }
+
+    if (submission.actual !== undefined) {
+        addResult(`Actual: ${submission.actual}`);
+    }
+
+    if (submission.message) {
+        addResult(submission.message);
+    }
+}
+
+// Fetch submission detail
+async function getSubmission(id) {
+    const data = await apiRequest(`/submissions/${id}`);
+
+    return data.submission || data;
+}
+
+// Wait for judging if backend returns Pending
+async function waitForResult(id) {
+    const maxAttempts = 30;
+
+    for (let i = 0; i < maxAttempts; i++) {
+        const submission = await getSubmission(id);
+
+        const status = String(
+            submission.status || "PENDING"
+        ).toUpperCase();
+
+        if (status !== "PENDING" &&
+            status !== "PROCESSING") {
+            return submission;
+        }
+
+        setStatus(
+            `Шалгаж байна... (${i + 1}/${maxAttempts})`,
+            "waiting"
+        );
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 1000)
+        );
+    }
+
+    throw new Error("Шалгалтын хугацаа хэтэрлээ.");
+}
+
+// Submit code to NGNA backend
+async function submitCode() {
+    if (isSubmitting) return;
+
+    const code = document.getElementById("code-editor").value;
+    const language = getLanguage();
+
+    if (!code.trim()) {
+        alert("Кодоо бичнэ үү!");
+        return;
+    }
+
+    const token = getToken();
+
+    if (!token) {
+        setStatus("Нэвтэрч орсны дараа код илгээнэ үү.", "wa");
+        return;
+    }
+
+    const btn = document.getElementById("submit-btn");
+
+    isSubmitting = true;
+    btn.disabled = true;
+
+    setStatus("NGNA Judge Engine шалгаж байна...", "waiting");
+
+    const results = document.getElementById("test-results");
+    results.innerHTML = "";
+
+    addResult("Код backend руу илгээгдлээ...");
+
+    try {
+        // POST submission
+        const response = await apiRequest("/submissions", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify({
-                compiler: compiler,
-                code: code,
-                stdin: input
+                problem_id: currentProblemId,
+                source_code: code,
+                language: language
             })
         });
 
-        const result = await response.json();
+        let submission = response.submission || response;
 
-        if (result.compiler_error) {
-            return {
-                compile: { code: 1, stderr: result.compiler_error },
-                run: { code: 1, stdout: "", stderr: "" }
-            };
+        if (!submission.id) {
+            throw new Error(
+                "Backend submission ID буцаасангүй."
+            );
         }
 
-        const exitCode = parseInt(result.status || "0");
-        if (exitCode !== 0) {
-            return {
-                compile: { code: 0 },
-                run: { 
-                    code: exitCode, 
-                    stdout: result.program_output || "", 
-                    stderr: result.program_error || "Runtime Error" 
-                }
-            };
-        }
+        addResult(
+            `Submission #${submission.id} үүсгэлээ.`
+        );
 
-        return {
-            compile: { code: 0 },
-            run: { 
-                code: 0, 
-                stdout: result.program_output || "", 
-                stderr: "" 
+        // If POST already contains final result, use it.
+        let status = String(
+            submission.status || "PENDING"
+        ).toUpperCase();
+
+        if (status === "PENDING" ||
+            status === "PROCESSING") {
+            submission = await waitForResult(submission.id);
+        } else {
+            // Retrieve complete testcase details
+            try {
+                submission = await getSubmission(submission.id);
+            } catch (detailError) {
+                console.warn(
+                    "Submission detail unavailable:",
+                    detailError
+                );
             }
-        };
+        }
 
-    } catch (err) {
-        return {
-            compile: { code: 1, stderr: "Сервертэй холбогдоход алдаа гарлаа: " + err.toString() },
-            run: { code: 1, stdout: "", stderr: "" }
-        };
+        displaySubmission(submission);
+
+    } catch (error) {
+        console.error("Submission error:", error);
+
+        setStatus("Илгээхэд алдаа гарлаа", "wa");
+
+        addResult(error.message, "wa");
+
+    } finally {
+        isSubmitting = false;
+        btn.disabled = false;
     }
 }
 
-async function submitCode() {
-    const code = document.getElementById('code-editor').value;
-    const language = document.getElementById('language').value;
-    const statusEl = document.getElementById('status');
-    const resultsEl = document.getElementById('test-results');
-    const btn = document.getElementById('submit-btn');
+// Initialize application
+window.addEventListener("DOMContentLoaded", async () => {
+    const languageSelect = document.getElementById("language");
 
-    if (!code.trim()) return alert("Кодоо бичнэ үү!");
-
-    btn.disabled = true;
-    statusEl.innerText = "Шалгаж байна (Running)...";
-    statusEl.className = "waiting";
-    resultsEl.innerHTML = `<p class="placeholder-text">Тестүүдийг шалгаж байна...</p>`;
-
-    let allPassed = true;
-
-    for (let i = 0; i < currentTests.length; i++) {
-        const test = currentTests[i];
-        try {
-            const res = await runCode(language, code, test.input);
-
-            if (res.compile && res.compile.code !== 0) {
-                statusEl.innerText = "Compilation Error (Компайлын алдаа)";
-                statusEl.className = "wa";
-                resultsEl.innerHTML = `<pre style="color: #ef4444; white-space: pre-wrap;">${res.compile.stderr}</pre>`;
-                btn.disabled = false;
-                return;
-            }
-
-            if (res.run.code !== 0) {
-                statusEl.innerText = `Runtime Error (Тест #${i + 1})`;
-                statusEl.className = "wa";
-                resultsEl.innerHTML = `<pre style="color: #ef4444; white-space: pre-wrap;">${res.run.stderr}</pre>`;
-                btn.disabled = false;
-                return;
-            }
-
-            const actualOutput = res.run.stdout.trim();
-            const expectedOutput = test.output.trim();
-
-            if (i === 0) resultsEl.innerHTML = "";
-
-            if (actualOutput === expectedOutput) {
-                resultsEl.innerHTML += `<p class="ac">✔ Тест #${i + 1}: Зөв (Accepted)</p>`;
-            } else {
-                resultsEl.innerHTML += `<p class="wa">✘ Тест #${i + 1}: Буруу (Wrong Answer)</p>`;
-                resultsEl.innerHTML += `<p style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;">Оролт: <code>${test.input}</code> | Таны гаралт: <code>${actualOutput}</code> | Зөв гаралт: <code>${expectedOutput}</code></p>`;
-                allPassed = false;
-                break;
-            }
-        } catch (err) {
-            statusEl.innerText = "Алдаа гарлаа";
-            statusEl.className = "wa";
-            resultsEl.innerHTML = `<p style="color: #ef4444;">${err.message}</p>`;
-            btn.disabled = false;
-            return;
-        }
+    if (languageSelect) {
+        languageSelect.addEventListener(
+            "change",
+            setDefaultCode
+        );
     }
 
-    if (allPassed) {
-        statusEl.innerText = "Accepted (Бүх тест амжилттай!)";
-        statusEl.className = "ac";
-    } else {
-        statusEl.innerText = "Wrong Answer (Буруу хариу)";
-        statusEl.className = "wa";
-    }
-
-    btn.disabled = false;
-}
+    await loadProblems();
+});
