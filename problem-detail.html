@@ -131,28 +131,44 @@
                     body: JSON.stringify({
                         problem_id: Number(problemId),
                         source_code: code,
-                        language: 'cpp20', // cpp20 стандартаар зөв явуулж байна
+                        language: 'cpp20', // Backend-ийн шаардаж буй стандарт
                         user_id: user.id
                     })
                 });
                 const data = await res.json();
 
-                if (res.ok) {
-                    let statusText = data.status || 'Амжилттай';
-                    let isAccepted = statusText.toLowerCase().includes('accepted') || statusText.includes('Зөв') || res.status === 200;
+                if (res.ok && data.submission) {
+                    const sub = data.submission;
+                    let statusText = sub.status; // AC, WA, TLE, RE гэх мэт
+                    let isAccepted = (statusText === 'AC');
+
+                    let statusMessage = statusText;
+                    let textColor = 'text-red-400';
+                    
+                    if (isAccepted) {
+                        statusMessage = 'Accepted (Зөв бодлоо! 🥳)';
+                        textColor = 'text-green-400';
+                    } else if (statusText === 'WA') {
+                        statusMessage = 'Wrong Answer (Буруу хариу)';
+                    } else if (statusText === 'TLE') {
+                        statusMessage = 'Time Limit Exceeded (Хугацааны хязгаар хэтэрсэн)';
+                    } else if (statusText === 'RE') {
+                        statusMessage = 'Runtime Error (Ажиллах үеийн алдаа)';
+                    }
 
                     resultBox.innerHTML = `
-                        <p class="text-green-400 font-bold mb-1">Үр дүн: ${statusText}</p>
-                        <p class="text-sm text-gray-300">${data.message || 'Код амжилттай шалгагдлаа!'}</p>
+                        <p class="${textColor} font-bold mb-1">Үр дүн: ${statusMessage}</p>
+                        <p class="text-sm text-gray-300">Давсан тест: ${sub.passed_testcases} / ${sub.total_testcases}</p>
+                        <p class="text-sm text-gray-400 mt-1">Хугацаа: ${sub.execution_time}s | Санах ой: ${sub.memory_used}MB</p>
                     `;
 
-                    // Хэрэв бодлого зөв бодогдсон бол хэрэглэгчийн LocalStorage дээрх оноог шинэчлэх
-                    if (isAccepted && user.score !== undefined) {
-                        user.score += 10; // Бодлого бүрт 10 оноо нэмэх жишээгээр
+                    // Хэрэв бодлого зөв бодогдсон бол хэрэглэгчийн оноог нэмэгдүүлэх
+                    if (isAccepted) {
+                        user.score = (user.score || 0) + 10;
                         localStorage.setItem('user', JSON.stringify(user));
                     }
                 } else {
-                    resultBox.innerHTML = `<p class="text-red-400">Үр дүн: ${data.status || 'Буруу'}</p><p class="text-sm text-gray-300">${data.error || data.message || ''}</p>`;
+                    resultBox.innerHTML = `<p class="text-red-400">Алдаа: ${data.error || 'Шалгахад алдаа гарлаа'}</p>`;
                 }
             } catch (err) {
                 console.error(err);
