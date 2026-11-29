@@ -36,7 +36,7 @@
         </a>
     </main>
 
-    <!-- Нэвтрэх болон Бүртгүүлэх Modal цонхнууд (HTML хэсэг зөв байрлалдаа орлоо) -->
+    <!-- Нэвтрэх болон Бүртгүүлэх Modal цонхнууд -->
     <div id="auth-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
         <div class="bg-gray-800 p-8 rounded-xl w-96 border border-gray-700 relative shadow-2xl">
             <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">&times;</button>
@@ -90,6 +90,9 @@
 
     <!-- JavaScript логик -->
     <script>
+        // Render дээрх backend серверийн URL
+        const API_URL = 'https://ngna-judge-backend.onrender.com';
+
         const modal = document.getElementById('auth-modal');
         const loginContainer = document.getElementById('login-form-container');
         const regContainer = document.getElementById('register-form-container');
@@ -120,7 +123,7 @@
             const password = document.getElementById('login-password').value;
 
             try {
-                const res = await fetch('/api/auth/login', {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ identifier, password })
@@ -153,7 +156,7 @@
             }
 
             try {
-                const res = await fetch('/api/auth/register', {
+                const res = await fetch(`${API_URL}/api/auth/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, email })
