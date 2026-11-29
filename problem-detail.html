@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бодлого дэлгэрэнгүй - UVS INFORMATICS</title>
+    <!-- Tailwind CSS ашиглаж байна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
+            <nav class="flex space-x-6 items-center">
+                <a href="index.html" class="hover:text-indigo-400">Нүүр</a>
+                <a href="problems.html" class="hover:text-indigo-400">Бодлогууд</a>
+                <a href="leaderboard.html" class="hover:text-indigo-400">Чансаа</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-grow w-full">
+        <a href="problems.html" class="text-indigo-400 hover:underline mb-6 inline-block">&larr; Бодлогын жагсаалт руу буцах</a>
+        
+        <!-- Problem Detail Box -->
+        <div id="problem-content" class="bg-gray-800 p-8 rounded-xl border border-gray-700 shadow-lg mb-8">
+            <h1 id="prob-title" class="text-3xl font-extrabold mb-4 text-indigo-300">Ачаалж байна...</h1>
+            <div id="prob-badges" class="flex flex-wrap gap-4 mb-6 text-sm"></div>
+            
+            <div class="space-y-6 text-gray-300">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Бодлогын нөхцөл</h3>
+                    <p id="prob-desc" class="whitespace-pre-line bg-gray-900 p-4 rounded border border-gray-700"></p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Оролт</h3>
+                    <p id="prob-input" class="whitespace-pre-line bg-gray-900 p-4 rounded border border-gray-700"></p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Гаралт</h3>
+                    <p id="prob-output" class="whitespace-pre-line bg-gray-900 p-4 rounded border border-gray-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submission Section -->
+        <div class="bg-gray-800 p-8 rounded-xl border border-gray-700 shadow-lg">
+            <h3 class="text-xl font-bold mb-4 text-green-400">C++ Код илгээх</h3>
+            <form onsubmit="submitSolution(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-300 mb-2">Таны C++ код:</label>
+                    <textarea id="source-code" rows="10" required placeholder="#include &lt;iostream&gt;&#10;using namespace std;&#10;int main() {&#10;    // Кодоо энд бичнэ үү&#10;    return 0;&#10;}" class="w-full bg-gray-900 border border-gray-700 rounded p-4 font-mono text-sm text-white focus:outline-none focus:border-green-500"></textarea>
+                </div>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded font-semibold transition">Код илгээх & Шалгах 🚀</button>
+            </form>
+            <div id="submission-result" class="hidden mt-4 p-4 rounded bg-gray-900 border border-gray-700"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+        &copy; 2026 UVS INFORMATICS. Бүх эрх хуулиар хамгаалагдсан.
+    </footer>
+
+    <script>
+        // Render дээрх backend серверийн URL
+        const API_URL = 'https://ngna-judge-backend.onrender.com';
+        const urlParams = new URLSearchParams(window.location.search);
+        const problemId = urlParams.get('id');
+
+        async function fetchProblemDetail() {
+            if (!problemId) {
+                document.getElementById('problem-content').innerHTML = `<p class="text-red-400 text-center">Бодлогын ID олдсонгүй.</p>`;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/problems`);
+                const data = await res.json();
+                const problems = data.problems || data;
+                
+                const problem = problems.find(p => p.id == problemId || p.id === Number(problemId));
+
+                if (!problem) {
+                    document.getElementById('problem-content').innerHTML = `<p class="text-red-400 text-center">Бодлого олдсонгүй.</p>`;
+                    return;
+                }
+
+                document.getElementById('prob-title').innerText = `${problem.id}. ${problem.title}`;
+                document.getElementById('prob-desc').innerText = problem.description;
+                document.getElementById('prob-input').innerText = problem.input_description;
+                document.getElementById('prob-output').innerText = problem.output_description;
+
+                let badgeColor = 'bg-gray-600';
+                if (problem.difficulty === 'Easy') badgeColor = 'bg-green-600 text-green-100';
+                else if (problem.difficulty === 'Medium') badgeColor = 'bg-yellow-600 text-yellow-100';
+                else if (problem.difficulty === 'Hard') badgeColor = 'bg-red-600 text-red-100';
+
+                document.getElementById('prob-badges').innerHTML = `
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${problem.difficulty}</span>
+                    <span class="bg-gray-700 px-3 py-1 rounded-full">Хугацааны хязгаар: ${problem.time_limit}ms</span>
+                    <span class="bg-gray-700 px-3 py-1 rounded-full">Санах ойн хязгаар: ${problem.memory_limit}MB</span>
+                `;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('problem-content').innerHTML = `<p class="text-red-400 text-center">Сервертэй холбогдоход алдаа гарлаа.</p>`;
+            }
+        }
+
+        async function submitSolution(event) {
+            event.preventDefault();
+            const code = document.getElementById('source-code').value;
+            const resultBox = document.getElementById('submission-result');
+            
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                alert("Та эхлээд системд нэвтэрнэ үү!");
+                return;
+            }
+
+            resultBox.classList.remove('hidden');
+            resultBox.innerHTML = `<p class="text-yellow-400">Код шалгагдаж байна, түр хүлээнэ үү...</p>`;
+
+            try {
+                const res = await fetch(`${API_URL}/api/submissions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        problem_id: Number(problemId),
+                        code: code,
+                        language: 'cpp',
+                        user_id: user.id
+                    })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    resultBox.innerHTML = `
+                        <p class="text-green-400 font-bold mb-1">Үр дүн: ${data.status || 'Амжилттай'}</p>
+                        <p class="text-sm text-gray-300">${data.message || ''}</p>
+                    `;
+                } else {
+                    resultBox.innerHTML = `<p class="text-red-400">Алдаа: ${data.error || 'Шалгахад алдаа гарлаа'}</p>`;
+                }
+            } catch (err) {
+                console.error(err);
+                resultBox.innerHTML = `<p class="text-red-400">Сервертэй холбогдоход алдаа гарлаа.</p>`;
+            }
+        }
+
+        fetchProblemDetail();
+    </script>
+</body>
+</html>
