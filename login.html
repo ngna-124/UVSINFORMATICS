@@ -55,30 +55,30 @@
 
         async function handleLogin(event) {
             event.preventDefault();
-            const identifier = document.getElementById('login-identifier').value;
+            const identifier = document.getElementById('login-identifier').value.trim();
             const password = document.getElementById('login-password').value;
 
             try {
-                const res = await fetch(`${API_URL}/api/login`, { // api/auth/login биш problems/users.py route-д тохируулсан зам
+                const res = await fetch(`${API_URL}/api/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ identifier, password })
                 });
                 const data = await res.json();
 
-                if (res.ok) {
-                    alert("Амжилттай нэвтэрлээ!");
-                    // Token болон хэрэглэгчийн мэдээллийг localStorage-д хадгалах
+                if (res.ok && data.token) {
+                    // Token болон хэрэглэгчийн мэдээллийг localStorage-д найдвартай хадгалах
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
                     
-                    // Нэвтэрсний дараа нүүр хуудас руу шилжих
+                    alert("Амжилттай нэвтэрлээ!");
+                    // Нэвтэрсний дараа нүүр хуудас эсвэл өмнөх хуудас руу шилжих
                     window.location.href = 'index.html';
                 } else {
                     alert(data.error || "Нэвтрэхэд алдаа гарлаа");
                 }
             } catch (err) {
-                console.error(err);
+                console.error("Login error:", err);
                 alert("Сервертэй холбогдоход алдаа гарлаа.");
             }
         }
