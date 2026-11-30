@@ -66,7 +66,6 @@
     </footer>
 
     <script>
-        // Render дээрх backend серверийн URL
         const API_URL = 'https://ngna-judge-backend.onrender.com';
         const urlParams = new URLSearchParams(window.location.search);
         const problemId = urlParams.get('id');
@@ -101,7 +100,7 @@
 
                 document.getElementById('prob-badges').innerHTML = `
                     <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${problem.difficulty}</span>
-                    <span class="bg-gray-700 px-3 py-1 rounded-full">Хугацааны хязгаар: ${problem.time_limit}ms</span>
+                    <span class="bg-gray-700 px-3 py-1 rounded-full">Хугацааны хязгаар: ${problem.time_limit}s</span>
                     <span class="bg-gray-700 px-3 py-1 rounded-full">Санах ойн хязгаар: ${problem.memory_limit}MB</span>
                 `;
             } catch (err) {
@@ -115,9 +114,11 @@
             const code = document.getElementById('source-code').value;
             const resultBox = document.getElementById('submission-result');
             
-            const user = JSON.parse(localStorage.getItem('user'));
-            if (!user) {
+            // JWT token болон нэвтэрсэн эсэхийг шалгах
+            const token = localStorage.getItem('token');
+            if (!token) {
                 alert("Та эхлээд системд нэвтэрнэ үү!");
+                window.location.href = 'login.html';
                 return;
             }
 
@@ -127,46 +128,60 @@
             try {
                 const res = await fetch(`${API_URL}/api/submissions`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` // Token дамжуулах хэсэг
+                    },
                     body: JSON.stringify({
                         problem_id: Number(problemId),
                         source_code: code,
-                        language: 'cpp20', // Backend-ийн шаардаж буй стандарт
-                        user_id: user.id
+                        language: 'cpp20'
                     })
                 });
                 const data = await res.json();
 
                 if (res.ok && data.submission) {
                     const sub = data.submission;
-                    let statusText = sub.status; // AC, WA, TLE, RE гэх мэт
-                    let isAccepted = (statusText === 'AC');
-
-                    let statusMessage = statusText;
+                    let statusText = sub.status; 
                     let textColor = 'text-red-400';
-                    
-                    if (isAccepted) {
+                    let statusMessage = statusText;
+
+                    if (statusText === 'AC') {
                         statusMessage = 'Accepted (Зөв бодлоо! 🥳)';
                         textColor = 'text-green-400';
                     } else if (statusText === 'WA') {
                         statusMessage = 'Wrong Answer (Буруу хариу)';
                     } else if (statusText === 'TLE') {
                         statusMessage = 'Time Limit Exceeded (Хугацааны хязгаар хэтэрсэн)';
+                    } else if (statusText === 'MLE') {
+                        statusMessage = 'Memory Limit Exceeded (Санах ойн хязгаар хэтэрсэн)';
                     } else if (statusText === 'RE') {
                         statusMessage = 'Runtime Error (Ажиллах үеийн алдаа)';
+                    } else if (statusText === 'CE') {
+                        statusMessage = 'Compilation Error (Компиляцийн алдаа)';
                     }
+
+                    // Subtask үр дүнг харуулах HTML блок
+                    let subtasksHtml = '<div class="mt-4 space-y-2"><p class="font-semibold text-gray-200">Subtask үр дүн:</p>';
+                    if (sub.subtask_results && sub.subtask_results.length > 0) {
+                        sub.subtask_results.forEach(st => {
+                            const stColor = st.passed ? 'text-green-400' : 'text-red-400';
+                            subtasksHtml += `
+                                <div class="bg-gray-800 p-2 rounded text-xs flex justify-between items-center border border-gray-700">
+                                    <span class="${stColor} font-bold">Subtask ${st.subtask_id} (${st.status})</span>
+                                    <span>Оноо: ${st.earned_points} / ${st.max_points}</span>
+                                </div>
+                            `;
+                        });
+                    }
+                    subtasksHtml += '</div>';
 
                     resultBox.innerHTML = `
-                        <p class="${textColor} font-bold mb-1">Үр дүн: ${statusMessage}</p>
-                        <p class="text-sm text-gray-300">Давсан тест: ${sub.passed_testcases} / ${sub.total_testcases}</p>
+                        <p class="${textColor} font-bold mb-1 text-lg">Үр дүн: ${statusMessage}</p>
+                        <p class="text-md text-indigo-300 font-semibold">Нийт оноо: ${sub.total_score} / ${sub.max_score}</p>
                         <p class="text-sm text-gray-400 mt-1">Хугацаа: ${sub.execution_time}s | Санах ой: ${sub.memory_used}MB</p>
+                        ${subtasksHtml}
                     `;
-
-                    // Хэрэв бодлого зөв бодогдсон бол хэрэглэгчийн оноог нэмэгдүүлэх
-                    if (isAccepted) {
-                        user.score = (user.score || 0) + 10;
-                        localStorage.setItem('user', JSON.stringify(user));
-                    }
                 } else {
                     resultBox.innerHTML = `<p class="text-red-400">Алдаа: ${data.error || 'Шалгахад алдаа гарлаа'}</p>`;
                 }
