@@ -114,10 +114,10 @@
             const code = document.getElementById('source-code').value;
             const resultBox = document.getElementById('submission-result');
             
-            // JWT token шалгах
-            const token = localStorage.getItem('token');
+            // JWT token шалгах (Аль аль түлхүүрээр шалгах боломжтой болгох)
+            const token = localStorage.getItem('token') || localStorage.getItem('ngna_token');
             if (!token) {
-                alert("Та эхлээд системд нэвтэрнэ үү!");
+                alert("Та эхлээд системд нэвтэрнэ уу!");
                 window.location.href = 'login.html';
                 return;
             }
