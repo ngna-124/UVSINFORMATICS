@@ -114,7 +114,7 @@
             const code = document.getElementById('source-code').value;
             const resultBox = document.getElementById('submission-result');
             
-            // JWT token болон нэвтэрсэн эсэхийг шалгах
+            // JWT token шалгах
             const token = localStorage.getItem('token');
             if (!token) {
                 alert("Та эхлээд системд нэвтэрнэ үү!");
@@ -130,7 +130,7 @@
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}` // Token дамжуулах хэсэг
+                        'Authorization': `Bearer ${token}` 
                     },
                     body: JSON.stringify({
                         problem_id: Number(problemId),
@@ -161,15 +161,16 @@
                         statusMessage = 'Compilation Error (Компиляцийн алдаа)';
                     }
 
-                    // Subtask үр дүнг харуулах HTML блок
+                    // Subtask үр дүнг харуулах хэсэг (st.status === 'AC' гэж шалгадаг болгов)
                     let subtasksHtml = '<div class="mt-4 space-y-2"><p class="font-semibold text-gray-200">Subtask үр дүн:</p>';
                     if (sub.subtask_results && sub.subtask_results.length > 0) {
                         sub.subtask_results.forEach(st => {
-                            const stColor = st.passed ? 'text-green-400' : 'text-red-400';
+                            const isPassed = (st.status === 'AC');
+                            const stColor = isPassed ? 'text-green-400' : 'text-red-400';
                             subtasksHtml += `
                                 <div class="bg-gray-800 p-2 rounded text-xs flex justify-between items-center border border-gray-700">
                                     <span class="${stColor} font-bold">Subtask ${st.subtask_id} (${st.status})</span>
-                                    <span>Оноо: ${st.earned_points} / ${st.max_points}</span>
+                                    <span>Оноо: ${st.earned_points}</span>
                                 </div>
                             `;
                         });
