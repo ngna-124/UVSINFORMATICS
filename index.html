@@ -61,26 +61,22 @@
 
             <!-- Register Form -->
             <div id="register-form-container" class="hidden">
-                <h2 class="text-2xl font-bold mb-2 text-green-400 text-center">Gmail-ээр Бүртгүүлэх</h2>
-                <p class="text-xs text-gray-400 text-center mb-6">Зөвхөн @gmail.com хаяг шаардлагатай бөгөөд системээс нууц үг автоматаар үүсгэгдэнэ.</p>
+                <h2 class="text-2xl font-bold mb-4 text-green-400 text-center">Бүртгүүлэх</h2>
                 <form onsubmit="handleRegister(event)" class="space-y-4">
                     <div>
                         <label class="block text-sm text-gray-300 mb-1">Хэрэглэгчийн нэр</label>
                         <input type="text" id="reg-username" required class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-green-500">
                     </div>
                     <div>
-                        <label class="block text-sm text-gray-300 mb-1">Gmail хаяг</label>
+                        <label class="block text-sm text-gray-300 mb-1">Имэйл</label>
                         <input type="email" id="reg-email" placeholder="example@gmail.com" required class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-300 mb-1">Нууц үг</label>
+                        <input type="password" id="reg-password" required class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-green-500">
                     </div>
                     <button type="submit" class="w-full bg-green-600 hover:bg-green-700 py-2 rounded font-semibold transition">Бүртгүүлэх</button>
                 </form>
-                
-                <!-- Амжилттай бүртгэгдсэн үед түр нууц үгийг харуулах хэсэг -->
-                <div id="reg-success-box" class="hidden mt-4 p-3 bg-gray-900 border border-green-500 rounded text-center">
-                    <p class="text-sm text-green-300 font-semibold mb-1">Амжилттай бүртгэгдлээ!</p>
-                    <p class="text-xs text-gray-300">Таны түр нууц үг (Үүнийг хадгалж авна уу):</p>
-                    <span id="generated-pwd-text" class="text-yellow-400 font-mono font-bold text-lg select-all"></span>
-                </div>
             </div>
         </div>
     </div>
@@ -92,51 +88,50 @@
 
     <!-- JavaScript логик -->
     <script>
-        // Render дээрх backend серверийн URL
         const API_URL = 'https://ngna-judge-backend.onrender.com';
 
         const modal = document.getElementById('auth-modal');
         const loginContainer = document.getElementById('login-form-container');
         const regContainer = document.getElementById('register-form-container');
-        const regSuccessBox = document.getElementById('reg-success-box');
 
-        // Хуудас ачаалах үед нэвтэрсэн эсэхийг шалгах
+        // Хуудас ачаалах үед нэвтэрсэн эсэхийг шалгаж санах
         document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem('token') || localStorage.getItem('ngna_token');
             const userStr = localStorage.getItem('user');
             const authDiv = document.getElementById('auth-buttons');
 
-            if (userStr && authDiv) {
+            if (token && userStr && authDiv) {
                 try {
                     const user = JSON.parse(userStr);
-                    const displayName = user.username || user.email || "Хэрэглэгч";
+                    const displayName = user.username || "Хэрэглэгч";
                     authDiv.innerHTML = `
                         <span class="text-indigo-300 font-semibold">👤 ${displayName}</span>
                         <button onclick="handleLogout()" class="bg-red-600 px-4 py-2 rounded hover:bg-red-700 transition text-sm">Гарах</button>
                     `;
                 } catch (e) {
                     console.error("Хэрэглэгчийн мэдээлэл уншихад алдаа гарлаа:", e);
-                    localStorage.removeItem('user');
                 }
             }
         });
 
         // Системээс гарах функц
         function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('ngna_token');
             localStorage.removeItem('user');
+            alert("Амжилттай системээс гарлаа.");
             location.reload();
         }
 
         function openLoginModal() {
             loginContainer.classList.remove('hidden');
             regContainer.classList.add('hidden');
-            regSuccessBox.classList.add('hidden');
             modal.classList.remove('hidden');
         }
 
         function openRegisterModal() {
             regContainer.classList.remove('hidden');
             loginContainer.classList.add('hidden');
-            regSuccessBox.classList.add('hidden');
             modal.classList.remove('hidden');
         }
 
@@ -147,60 +142,58 @@
         // Нэвтрэх хүсэлт явуулах
         async function handleLogin(event) {
             event.preventDefault();
-            const identifier = document.getElementById('login-identifier').value;
+            const identifier = document.getElementById('login-identifier').value.trim();
             const password = document.getElementById('login-password').value;
 
             try {
-                const res = await fetch(`${API_URL}/api/auth/login`, {
+                const res = await fetch(`${API_URL}/api/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ identifier, password })
                 });
                 const data = await res.json();
 
-                if (res.ok) {
+                if (res.ok && data.token) {
+                    // Token болон хэрэглэгчийн мэдээллийг localStorage-д найдвартай хадгалах
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('ngna_token', data.token); // Бүрэн нийцтэй байлгах үүднээс хоёуланг хадгална
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
                     alert("Амжилттай нэвтэрлээ!");
-                    // Backend-ээс data.user ирэхгүй бол оруулсан нэрийг нь хадгална
-                    const userData = data.user || { username: identifier };
-                    localStorage.setItem('user', JSON.stringify(userData));
                     closeModal();
                     location.reload();
                 } else {
                     alert(data.error || "Нэвтрэхэд алдаа гарлаа");
                 }
             } catch (err) {
-                console.error(err);
+                console.error("Login error:", err);
                 alert("Сервертэй холбогдоход алдаа гарлаа.");
             }
         }
 
-        // Бүртгүүлэх хүсэлт явуулах (@gmail.com шалгах)
+        // Бүртгүүлэх хүсэлт явуулах
         async function handleRegister(event) {
             event.preventDefault();
-            const username = document.getElementById('reg-username').value;
-            const email = document.getElementById('reg-email').value;
-
-            if (!email.endsWith('@gmail.com')) {
-                alert("Зөвхөн @gmail.com хаягтай имэйлээр бүртгүүлэх боломжтой!");
-                return;
-            }
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
 
             try {
-                const res = await fetch(`${API_URL}/api/auth/register`, {
+                const res = await fetch(`${API_URL}/api/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, email })
+                    body: JSON.stringify({ username, email, password })
                 });
                 const data = await res.json();
 
                 if (res.ok) {
-                    document.getElementById('generated-pwd-text').innerText = data.generated_password;
-                    regSuccessBox.classList.remove('hidden');
+                    alert("Амжилттай бүртгэгдлээ! Одоо нэвтэрнэ үү.");
+                    openLoginModal();
                 } else {
                     alert(data.error || "Бүртгүүлэхэд алдаа гарлаа");
                 }
             } catch (err) {
-                console.error(err);
+                console.error("Register error:", err);
                 alert("Сервертэй холбогдоход алдаа гарлаа.");
             }
         }
