@@ -12,15 +12,17 @@
     <!-- Header / Navbar -->
     <header class="bg-gray-800 border-b border-gray-700">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="text-xl font-bold text-indigo-400">UVS INFORMATICS</div>
+            <a href="index.html" class="text-xl font-bold text-indigo-400">UVS INFORMATICS</a>
             <nav class="flex space-x-6 items-center">
                 <a href="index.html" class="hover:text-indigo-400 text-indigo-400 font-semibold">Нүүр</a>
                 <a href="problems.html" class="hover:text-indigo-400">Бодлогууд</a>
                 <a href="leaderboard.html" class="hover:text-indigo-400">Чансаа (Rank)</a>
                 
-                <!-- Нэвтрэх / Бүртгүүлэх товчнууд -->
-                <button onclick="openLoginModal()" class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700 transition">Нэвтрэх</button>
-                <button onclick="openRegisterModal()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700 transition">Бүртгүүлэх</button>
+                <!-- Нэвтрэх / Бүртгүүлэх эсвэл Нэвтэрсэн хэрэглэгчийн мэдээлэл харагдах хэсэг -->
+                <div id="auth-buttons" class="flex space-x-3 items-center">
+                    <button onclick="openLoginModal()" class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700 transition">Нэвтрэх</button>
+                    <button onclick="openRegisterModal()" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700 transition">Бүртгүүлэх</button>
+                </div>
             </nav>
         </div>
     </header>
@@ -98,6 +100,32 @@
         const regContainer = document.getElementById('register-form-container');
         const regSuccessBox = document.getElementById('reg-success-box');
 
+        // Хуудас ачаалах үед нэвтэрсэн эсэхийг шалгах
+        document.addEventListener("DOMContentLoaded", () => {
+            const userStr = localStorage.getItem('user');
+            const authDiv = document.getElementById('auth-buttons');
+
+            if (userStr && authDiv) {
+                try {
+                    const user = JSON.parse(userStr);
+                    const displayName = user.username || user.email || "Хэрэглэгч";
+                    authDiv.innerHTML = `
+                        <span class="text-indigo-300 font-semibold">👤 ${displayName}</span>
+                        <button onclick="handleLogout()" class="bg-red-600 px-4 py-2 rounded hover:bg-red-700 transition text-sm">Гарах</button>
+                    `;
+                } catch (e) {
+                    console.error("Хэрэглэгчийн мэдээлэл уншихад алдаа гарлаа:", e);
+                    localStorage.removeItem('user');
+                }
+            }
+        });
+
+        // Системээс гарах функц
+        function handleLogout() {
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
         function openLoginModal() {
             loginContainer.classList.remove('hidden');
             regContainer.classList.add('hidden');
@@ -132,7 +160,9 @@
 
                 if (res.ok) {
                     alert("Амжилттай нэвтэрлээ!");
-                    localStorage.setItem('user', JSON.stringify(data.user));
+                    // Backend-ээс data.user ирэхгүй бол оруулсан нэрийг нь хадгална
+                    const userData = data.user || { username: identifier };
+                    localStorage.setItem('user', JSON.stringify(userData));
                     closeModal();
                     location.reload();
                 } else {
@@ -164,7 +194,6 @@
                 const data = await res.json();
 
                 if (res.ok) {
-                    // Системээс үүсч ирсэн нууц үгийг дэлгэц дээр харуулах
                     document.getElementById('generated-pwd-text').innerText = data.generated_password;
                     regSuccessBox.classList.remove('hidden');
                 } else {
