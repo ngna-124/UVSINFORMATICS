@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нэвтрэх - UVS INFORMATICS</title>
+    <!-- Tailwind CSS ашиглаж байна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-bold text-indigo-400">UVS INFORMATICS</a>
+            <nav class="flex space-x-6 items-center">
+                <a href="index.html" class="hover:text-indigo-400">Нүүр</a>
+                <a href="problems.html" class="hover:text-indigo-400">Бодлогууд</a>
+                <a href="leaderboard.html" class="hover:text-indigo-400">Чансаа (Rank)</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content (Login Form Card) -->
+    <main class="max-w-7xl mx-auto px-4 py-16 flex justify-center items-center my-auto w-full">
+        <div class="bg-gray-800 p-8 rounded-xl w-full max-w-md border border-gray-700 shadow-2xl">
+            <h2 class="text-3xl font-bold mb-6 text-indigo-400 text-center">Системд Нэвтрэх</h2>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Хэрэглэгчийн нэр эсвэл Имэйл</label>
+                    <input type="text" id="login-identifier" required class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-300 mb-1">Нууц үг</label>
+                    <input type="password" id="login-password" required class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 py-3 rounded-lg font-semibold transition">Нэвтрэх</button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-gray-400">
+                Бүртгэлгүй юу? <a href="index.html" class="text-indigo-400 hover:underline">Нүүр хуудас руу буцаж бүртгүүлэх</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 border-t border-gray-800 text-gray-500 text-sm">
+        &copy; 2026 UVS INFORMATICS. Бүх эрх хуулиар хамгаалагдсан.
+    </footer>
+
+    <!-- JavaScript логик -->
+    <script>
+        // Render дээрх backend серверийн URL
+        const API_URL = 'https://ngna-judge-backend.onrender.com';
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const identifier = document.getElementById('login-identifier').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert("Амжилттай нэвтэрлээ!");
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    // Нэвтэрсний дараа нүүр хуудас руу шилжих
+                    window.location.href = 'index.html';
+                } else {
+                    alert(data.error || "Нэвтрэхэд алдаа гарлаа");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Сервертэй холбогдоход алдаа гарлаа.");
+            }
+        }
+    </script>
+</body>
+</html>
