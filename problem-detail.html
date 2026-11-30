@@ -114,11 +114,10 @@
             const code = document.getElementById('source-code').value;
             const resultBox = document.getElementById('submission-result');
             
-            // JWT token шалгах (Аль аль түлхүүрээр шалгах боломжтой болгох)
             const token = localStorage.getItem('token') || localStorage.getItem('ngna_token');
             if (!token) {
                 alert("Та эхлээд системд нэвтэрнэ уу!");
-                window.location.href = 'login.html';
+                window.location.href = 'index.html';
                 return;
             }
 
@@ -138,7 +137,15 @@
                         language: 'cpp20'
                     })
                 });
-                const data = await res.json();
+
+                // Server-ээс ирсэн хариуг эхлээд текст хэлбэрээр авах (HTML алдаа ирсэн ч гацахгүй байх зорилгоор)
+                const responseText = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch (e) {
+                    throw new Error("Серверээс буруу форматтай хариу ирлээ (Сервер унасан байж магадгүй).");
+                }
 
                 if (res.ok && data.submission) {
                     const sub = data.submission;
@@ -161,7 +168,6 @@
                         statusMessage = 'Compilation Error (Компиляцийн алдаа)';
                     }
 
-                    // Subtask үр дүнг харуулах хэсэг (st.status === 'AC' гэж шалгадаг болгов)
                     let subtasksHtml = '<div class="mt-4 space-y-2"><p class="font-semibold text-gray-200">Subtask үр дүн:</p>';
                     if (sub.subtask_results && sub.subtask_results.length > 0) {
                         sub.subtask_results.forEach(st => {
@@ -188,7 +194,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                resultBox.innerHTML = `<p class="text-red-400">Сервертэй холбогдоход алдаа гарлаа.</p>`;
+                resultBox.innerHTML = `<p class="text-red-400">Алдаа: ${err.message || 'Сервертэй холбогдоход алдаа гарлаа.'}</p>`;
             }
         }
 
